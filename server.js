@@ -18,6 +18,10 @@ try {
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Trust the first proxy hop so express-session can detect HTTPS and set
+// secure cookies correctly behind a reverse proxy.
+app.set('trust proxy', 1);
+
 // Configure multer for file uploads
 const storage = multer.memoryStorage();
 const upload = multer({
@@ -45,7 +49,9 @@ app.use(session({
     httpOnly: true,
     maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
     sameSite: 'lax',
-    secure: false, // Set to true if using HTTPS
+    // 'auto' sets the Secure flag only when the request arrives over HTTPS,
+    // so the app works both behind an HTTPS proxy and on local HTTP dev.
+    secure: 'auto',
     path: '/', // Ensure cookie is available on all paths
   }
 }));
@@ -58,8 +64,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api/patients', patientRoutes);
 app.use('/api/ehr', upload.single('file'), ehrUploadRoutes);
 
+app.use(express.static(path.join(__dirname, 'frontend', 'dist')));
 app.use(express.static(path.join(__dirname, 'public')));
-app.use(express.static(path.join(__dirname)));
 
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
