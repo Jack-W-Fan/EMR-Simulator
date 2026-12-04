@@ -2,7 +2,7 @@ const initSqlJs = require('sql.js');
 const fs = require('fs');
 const path = require('path');
 
-const DB_PATH = path.join(__dirname, 'emr.db');
+const DB_PATH = process.env.EMR_DB_PATH || path.join(__dirname, 'emr.db');
 let db = null;
 
 async function initDb() {
@@ -28,10 +28,28 @@ function getDb() {
   return db;
 }
 
+// Atomic persist: write to a temp file then rename over the real DB so a
+// crash mid-write never leaves a truncated emr.db.
 function persist() {
   if (!db) return;
+  if (_persistSuppressed > 0) return;
   const data = db.export();
-  fs.writeFileSync(DB_PATH, Buffer.from(data));
+  const tmp = DB_PATH + '.tmp';
+  fs.writeFileSync(tmp, Buffer.from(data));
+  fs.renameSync(tmp, DB_PATH);
+}
+
+// Run a batch of writes and persist exactly once at the end. Used by the
+// bulk patient-delete paths that issue many dbRun calls in a row.
+let _persistSuppressed = 0;
+function persistOnce(fn) {
+  _persistSuppressed++;
+  try {
+    if (typeof fn === 'function') fn();
+  } finally {
+    _persistSuppressed--;
+    if (_persistSuppressed === 0) persist();
+  }
 }
 
 function dbGet(sql, params) {
@@ -59,9 +77,12 @@ function dbRun(sql, params) {
     db.run(sql);
   }
   const changes = db.getRowsModified();
-  persist();
+  // Read last_insert_rowid() BEFORE persist(): sql.js's db.export() (called
+  // inside persist()) resets last_insert_rowid() to 0, so reading it after
+  // would always return 0.
   const rows = db.exec("SELECT last_insert_rowid() AS id");
   const id = rows.length > 0 ? rows[0].values[0][0] : null;
+  persist();
   return {
     lastInsertRowid: id,
     changes: changes,
@@ -157,10 +178,10 @@ function initSchema() {
       FOREIGN KEY (user_id) REFERENCES users(id)
     )
   `);
-  // Drop and recreate problems table with annotation field
-  db.run('DROP TABLE IF EXISTS problems');
+  // Create problems table (preserving existing rows) and add the annotation
+  // column if it is missing on an older database.
   db.run(`
-    CREATE TABLE problems (
+    CREATE TABLE IF NOT EXISTS problems (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       patient_mr TEXT NOT NULL,
       user_id INTEGER NOT NULL,
@@ -174,6 +195,12 @@ function initSchema() {
       FOREIGN KEY (user_id) REFERENCES users(id)
     )
   `);
+  try {
+    const problemCols = dbAll('PRAGMA table_info(problems)');
+    if (!problemCols.some(c => c.name === 'annotation')) {
+      db.run('ALTER TABLE problems ADD COLUMN annotation TEXT');
+    }
+  } catch (e) {}
   db.run(`
     CREATE TABLE IF NOT EXISTS consultations (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -566,8 +593,8 @@ function seedClinicalData() {
   const count = dbGet('SELECT COUNT(*) AS cnt FROM orders');
   if (count && count.cnt > 0) return;
 
-  // Get the demo user ID
-  const demoUser = dbGet('SELECT id FROM users WHERE email = ?', ['demo@gmail.com']);
+  // Get the demo user ID (the seeded admin)
+  const demoUser = dbGet('SELECT id FROM users WHERE email = ?', ['Admin@gmail.com']);
   const userId = demoUser ? demoUser.id : 1;
 
   const ordersData = [
@@ -637,4 +664,4 @@ function seedClinicalData() {
   }
 }
 
-module.exports = { initDb, getDb, dbGet, dbAll, dbRun };
+module.exports = { initDb, getDb, dbGet, dbAll, dbRun, persistOnce };
