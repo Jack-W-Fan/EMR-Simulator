@@ -498,6 +498,25 @@ function initSchema() {
     )
   `);
 
+  // Indexes on hot lookup columns: every child table's patient_mr FK and
+  // users.email (login path). patients.mr is already UNIQUE (implicit index).
+  db.exec(`
+    CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
+    CREATE INDEX IF NOT EXISTS idx_medications_mr ON medications(patient_mr);
+    CREATE INDEX IF NOT EXISTS idx_orders_mr ON orders(patient_mr);
+    CREATE INDEX IF NOT EXISTS idx_problems_mr ON problems(patient_mr);
+    CREATE INDEX IF NOT EXISTS idx_consultations_mr ON consultations(patient_mr);
+    CREATE INDEX IF NOT EXISTS idx_studies_mr ON studies(patient_mr);
+    CREATE INDEX IF NOT EXISTS idx_physician_notes_mr ON physician_notes(patient_mr);
+    CREATE INDEX IF NOT EXISTS idx_nursing_notes_mr ON nursing_notes(patient_mr);
+    CREATE INDEX IF NOT EXISTS idx_imaging_mr ON imaging(patient_mr);
+    CREATE INDEX IF NOT EXISTS idx_allergies_mr ON allergies(patient_mr);
+    CREATE INDEX IF NOT EXISTS idx_patient_locks_mr ON patient_locks(patient_mr);
+    CREATE INDEX IF NOT EXISTS idx_interview_history_mr ON interview_history(patient_mr);
+    CREATE INDEX IF NOT EXISTS idx_patient_vitals_mr ON patient_vitals(patient_mr);
+    CREATE INDEX IF NOT EXISTS idx_patient_overrides_mr ON patient_overrides(patient_mr);
+    CREATE INDEX IF NOT EXISTS idx_student_patient_access_mr ON student_patient_access(patient_mr);
+  `);
 }
 
 function seedData() {
