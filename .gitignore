@@ -5,3 +5,14 @@ node_modules/
 opencode.json
 .agents/
 emr_old.html
+
+# Frontend build output
+frontend/dist/
+
+# Server logs
+server.log
+server.err
+
+# Database backups
+*.bak
+*.db.bak.*
