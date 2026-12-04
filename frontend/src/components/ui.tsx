@@ -1,0 +1,250 @@
+import { useState, type ReactNode } from 'react';
+
+// Small shared UI primitives used across the EMR views.
+
+export function Modal({
+  open,
+  title,
+  onClose,
+  children,
+  wide = false,
+}: {
+  open: boolean;
+  title: ReactNode;
+  onClose: () => void;
+  children: ReactNode;
+  wide?: boolean;
+}) {
+  if (!open) return null;
+  return (
+    <div className="modal-overlay open" role="dialog" aria-modal="true" onClick={onClose}>
+      <div
+        className={wide ? 'modal wide' : 'modal'}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <h3>{title}</h3>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+export function EmptyState({ icon, text }: { icon: string; text: string }) {
+  return (
+    <div className="empty-state">
+      <i className={`ti ${icon}`} aria-hidden="true" />
+      <div>{text}</div>
+    </div>
+  );
+}
+
+export function InfoCard({
+  title,
+  icon,
+  action,
+  children,
+  bodyClassName,
+}: {
+  title: string;
+  icon: string;
+  action?: ReactNode;
+  children: ReactNode;
+  bodyClassName?: string;
+}) {
+  return (
+    <div className="info-card">
+      <div className="info-card-header">
+        <i className={`ti ${icon}`} aria-hidden="true" /> {title}
+        {action}
+      </div>
+      <div className={bodyClassName ? `info-card-body ${bodyClassName}` : 'info-card-body'}>{children}</div>
+    </div>
+  );
+}
+
+export function Field({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="field">
+      <label>{label}</label>
+      {children}
+    </div>
+  );
+}
+
+export interface StatusStyle {
+  label: string;
+  badge: string;
+  dot: string;
+}
+
+const STATUS: Record<string, StatusStyle> = {
+  waiting: { label: 'Waiting', badge: 'waiting', dot: 'dot-waiting' },
+  ready: { label: 'Ready', badge: 'ready', dot: 'dot-ready' },
+  complete: { label: 'Complete', badge: 'complete', dot: 'dot-complete' },
+  cancelled: { label: 'Cancelled', badge: 'cancelled', dot: 'dot-cancelled' },
+};
+
+export function statusStyle(status: string | null | undefined): StatusStyle {
+  return (status && STATUS[status]) || { label: status || '—', badge: 'default', dot: 'dot-default' };
+}
+
+export function StatusBadge({ status }: { status: string | null | undefined }) {
+  const s = statusStyle(status);
+  return (
+    <span className={`badge ${s.badge}`}>
+      <span className={`badge-dot ${s.dot}`} />
+      {s.label}
+    </span>
+  );
+}
+
+export interface StatusOption {
+  value: string;
+  label: string;
+  badge: string;
+  dot: string;
+}
+
+// Only render stored images that are data URLs (guards against src injection).
+export function isDataUrl(value: string | null | undefined): boolean {
+  return !!value && value.startsWith('data:image/');
+}
+
+export function ImageLightbox({ src, onClose }: { src: string; onClose: () => void }) {
+  return (
+    <div
+      style={{
+        position: 'fixed',
+        inset: 0,
+        background: 'rgba(0,0,0,0.85)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        zIndex: 9999,
+        cursor: 'pointer',
+      }}
+      onClick={onClose}
+    >
+      <img src={src} style={{ maxWidth: '95vw', maxHeight: '95vh', borderRadius: 8 }} />
+    </div>
+  );
+}
+
+export function ImageCell({ value }: { value: string | null | undefined }) {
+  const [open, setOpen] = useState(false);
+  const src = typeof value === 'string' && value.startsWith('data:image/') ? value : null;
+  if (!src) {
+    return (
+      <span className="badge waiting">
+        <span className="badge-dot dot-waiting" />
+        No Image
+      </span>
+    );
+  }
+  return (
+    <>
+      <img
+        src={src}
+        style={{ maxHeight: 60, maxWidth: 120, borderRadius: 4, cursor: 'pointer' }}
+        onClick={() => setOpen(true)}
+        title="Click to view full size"
+      />
+      {open && <ImageLightbox src={src} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+export function ImageUploadField({
+  value,
+  onChange,
+  accept,
+}: {
+  value: string;
+  onChange: (dataUrl: string) => void;
+  accept?: string;
+}) {
+  return (
+    <>
+      <input
+        type="file"
+        accept={accept || 'image/*'}
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => onChange(ev.target?.result as string);
+          reader.readAsDataURL(f);
+        }}
+      />
+      {value && <img src={value} style={{ maxHeight: 200, maxWidth: '100%', borderRadius: 4, marginTop: 8 }} />}
+    </>
+  );
+}
+
+// A badge that, when clicked, reveals a dropdown of status options.
+export function StatusSelect({
+  value,
+  options,
+  onChange,
+}: {
+  value: string | null | undefined;
+  options: StatusOption[];
+  onChange: (v: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const cur = options.find((o) => o.value === value) || options[0];
+  if (!cur) return <span>{value || '—'}</span>;
+  return (
+    <span style={{ position: 'relative', display: 'inline-block' }}>
+      <span
+        className={`badge ${cur.badge}`}
+        style={{ cursor: 'pointer' }}
+        onClick={(e) => {
+          e.stopPropagation();
+          setOpen((o) => !o);
+        }}
+      >
+        <span className={`badge-dot ${cur.dot}`} />
+        {cur.label}
+      </span>
+      {open && (
+        <>
+          <div style={{ position: 'fixed', inset: 0, zIndex: 999 }} onClick={() => setOpen(false)} />
+          <div
+            style={{
+              position: 'absolute',
+              top: '100%',
+              left: 0,
+              zIndex: 1000,
+              background: 'white',
+              border: '1px solid #ccc',
+              borderRadius: 6,
+              boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+              minWidth: 150,
+              marginTop: 2,
+            }}
+          >
+            {options.map((o) => (
+              <div
+                key={o.value}
+                style={{ padding: '8px 12px', cursor: 'pointer', fontWeight: o.value === value ? 700 : 400 }}
+                onClick={() => {
+                  setOpen(false);
+                  onChange(o.value);
+                }}
+              >
+                {o.label}
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+    </span>
+  );
+}
