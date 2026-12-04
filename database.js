@@ -1,25 +1,18 @@
-const initSqlJs = require('sql.js');
-const fs = require('fs');
+const { DatabaseSync } = require('node:sqlite');
 const path = require('path');
 
-const DB_PATH = process.env.EMR_DB_PATH || path.join(__dirname, 'emr.db');
 let db = null;
 
 async function initDb() {
-  const SQL = await initSqlJs();
+  // Resolved at call time so EMR_DB_PATH set after module load still applies
+  // (test harness sets it before requiring this module).
+  const dbPath = process.env.EMR_DB_PATH || path.join(__dirname, 'emr.db');
+  db = new DatabaseSync(dbPath);
 
-  if (fs.existsSync(DB_PATH)) {
-    const buffer = fs.readFileSync(DB_PATH);
-    db = new SQL.Database(buffer);
-  } else {
-    db = new SQL.Database();
-  }
-
-  db.run('PRAGMA foreign_keys = ON');
+  db.exec('PRAGMA foreign_keys = ON');
   initSchema();
   seedData();
   seedClinicalData();
-  persist();
   return db;
 }
 
@@ -28,69 +21,55 @@ function getDb() {
   return db;
 }
 
-// Atomic persist: write to a temp file then rename over the real DB so a
-// crash mid-write never leaves a truncated emr.db.
-function persist() {
-  if (!db) return;
-  if (_persistSuppressed > 0) return;
-  const data = db.export();
-  const tmp = DB_PATH + '.tmp';
-  fs.writeFileSync(tmp, Buffer.from(data));
-  fs.renameSync(tmp, DB_PATH);
+// DatabaseSync exposes exec()/prepare() but no run(); all internal DDL is
+// parameterless, so exec is the right primitive.
+function runSql(sql) {
+  db.exec(sql);
 }
 
-// Run a batch of writes and persist exactly once at the end. Used by the
-// bulk patient-delete paths that issue many dbRun calls in a row.
-let _persistSuppressed = 0;
-function persistOnce(fn) {
-  _persistSuppressed++;
-  try {
-    if (typeof fn === 'function') fn();
-  } finally {
-    _persistSuppressed--;
-    if (_persistSuppressed === 0) persist();
+// node:sqlite returns INTEGER values as bigint; normalize to Number so the
+// exported API matches what callers (and JSON responses) expect.
+function normalizeRow(row) {
+  if (row === undefined || row === null) return row ?? null;
+  const out = {};
+  for (const key of Object.keys(row)) {
+    const val = row[key];
+    out[key] = typeof val === 'bigint' ? Number(val) : val;
   }
+  return out;
+}
+
+// Kept for API compatibility: with node:sqlite every write goes straight to
+// the database file (WAL-style journaling provides crash safety), so there is
+// no separate export step. persistOnce still groups a batch of synchronous
+// writes behind one call so callers don't have to change.
+function persistOnce(fn) {
+  if (typeof fn === 'function') fn();
 }
 
 function dbGet(sql, params) {
   const stmt = db.prepare(sql);
-  if (params) stmt.bind(params);
-  const hasRow = stmt.step();
-  const row = hasRow ? stmt.getAsObject() : null;
-  stmt.free();
-  return row;
+  const row = params ? stmt.get(...params) : stmt.get();
+  return normalizeRow(row);
 }
 
 function dbAll(sql, params) {
   const stmt = db.prepare(sql);
-  if (params) stmt.bind(params);
-  const rows = [];
-  while (stmt.step()) rows.push(stmt.getAsObject());
-  stmt.free();
-  return rows;
+  const rows = params ? stmt.all(...params) : stmt.all();
+  return rows.map(normalizeRow);
 }
 
 function dbRun(sql, params) {
-  if (params) {
-    db.run(sql, params);
-  } else {
-    db.run(sql);
-  }
-  const changes = db.getRowsModified();
-  // Read last_insert_rowid() BEFORE persist(): sql.js's db.export() (called
-  // inside persist()) resets last_insert_rowid() to 0, so reading it after
-  // would always return 0.
-  const rows = db.exec("SELECT last_insert_rowid() AS id");
-  const id = rows.length > 0 ? rows[0].values[0][0] : null;
-  persist();
+  const stmt = db.prepare(sql);
+  const res = params ? stmt.run(...params) : stmt.run();
   return {
-    lastInsertRowid: id,
-    changes: changes,
+    lastInsertRowid: res.lastInsertRowid === undefined || res.lastInsertRowid === null ? null : Number(res.lastInsertRowid),
+    changes: Number(res.changes),
   };
 }
 
 function initSchema() {
-  db.run(`
+  runSql(`
     CREATE TABLE IF NOT EXISTS users (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       email TEXT UNIQUE NOT NULL,
@@ -100,7 +79,7 @@ function initSchema() {
       created_at TEXT DEFAULT (datetime('now'))
     )
   `);
-  db.run(`
+  runSql(`
     CREATE TABLE IF NOT EXISTS patients (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       user_id INTEGER NOT NULL,
@@ -127,7 +106,7 @@ function initSchema() {
       FOREIGN KEY (user_id) REFERENCES users(id)
     )
   `);
-  db.run(`
+  runSql(`
     CREATE TABLE IF NOT EXISTS medications (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       patient_mr TEXT NOT NULL,
@@ -147,17 +126,17 @@ function initSchema() {
 
   // Add type column to existing medications table if it doesn't exist
   try {
-    db.run('ALTER TABLE medications ADD COLUMN type TEXT DEFAULT "existing"');
+    runSql('ALTER TABLE medications ADD COLUMN type TEXT DEFAULT "existing"');
   } catch (e) {
     // Column already exists, ignore error
   }
   try {
-    db.run('ALTER TABLE medications ADD COLUMN user_id INTEGER NOT NULL DEFAULT 1');
+    runSql('ALTER TABLE medications ADD COLUMN user_id INTEGER NOT NULL DEFAULT 1');
   } catch (e) {}
   try {
-    db.run('ALTER TABLE medications ADD COLUMN is_shared INTEGER DEFAULT 0');
+    runSql('ALTER TABLE medications ADD COLUMN is_shared INTEGER DEFAULT 0');
   } catch (e) {}
-  db.run(`
+  runSql(`
     CREATE TABLE IF NOT EXISTS orders (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       patient_mr TEXT NOT NULL,
@@ -180,7 +159,7 @@ function initSchema() {
   `);
   // Create problems table (preserving existing rows) and add the annotation
   // column if it is missing on an older database.
-  db.run(`
+  runSql(`
     CREATE TABLE IF NOT EXISTS problems (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       patient_mr TEXT NOT NULL,
@@ -198,10 +177,10 @@ function initSchema() {
   try {
     const problemCols = dbAll('PRAGMA table_info(problems)');
     if (!problemCols.some(c => c.name === 'annotation')) {
-      db.run('ALTER TABLE problems ADD COLUMN annotation TEXT');
+      runSql('ALTER TABLE problems ADD COLUMN annotation TEXT');
     }
   } catch (e) {}
-  db.run(`
+  runSql(`
     CREATE TABLE IF NOT EXISTS consultations (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       patient_mr TEXT NOT NULL,
@@ -218,7 +197,7 @@ function initSchema() {
       FOREIGN KEY (user_id) REFERENCES users(id)
     )
   `);
-  db.run(`
+  runSql(`
     CREATE TABLE IF NOT EXISTS studies (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       patient_mr TEXT NOT NULL,
@@ -238,7 +217,7 @@ function initSchema() {
     )
   `);
   // Create physician_notes table if it doesn't exist
-  db.run(`
+  runSql(`
     CREATE TABLE IF NOT EXISTS physician_notes (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       patient_mr TEXT NOT NULL,
@@ -270,22 +249,22 @@ function initSchema() {
 
   // Add new columns to physician_notes table if they don't exist
   try {
-    db.run('ALTER TABLE physician_notes ADD COLUMN visit_type TEXT');
+    runSql('ALTER TABLE physician_notes ADD COLUMN visit_type TEXT');
   } catch (e) {}
   try {
-    db.run('ALTER TABLE physician_notes ADD COLUMN visit_date TEXT');
+    runSql('ALTER TABLE physician_notes ADD COLUMN visit_date TEXT');
   } catch (e) {}
   try {
-    db.run('ALTER TABLE physician_notes ADD COLUMN nursing_notes TEXT');
+    runSql('ALTER TABLE physician_notes ADD COLUMN nursing_notes TEXT');
   } catch (e) {}
   try {
-    db.run('ALTER TABLE physician_notes ADD COLUMN medical_decision_making TEXT');
+    runSql('ALTER TABLE physician_notes ADD COLUMN medical_decision_making TEXT');
   } catch (e) {}
   try {
-    db.run('ALTER TABLE physician_notes ADD COLUMN allergies TEXT');
+    runSql('ALTER TABLE physician_notes ADD COLUMN allergies TEXT');
   } catch (e) {}
   try {
-    db.run('ALTER TABLE physician_notes ADD COLUMN user_id INTEGER NOT NULL DEFAULT 1');
+    runSql('ALTER TABLE physician_notes ADD COLUMN user_id INTEGER NOT NULL DEFAULT 1');
   } catch (e) {}
 
   // Add review_of_systems column if it doesn't exist
@@ -293,7 +272,7 @@ function initSchema() {
     const columns = dbAll(`PRAGMA table_info(physician_notes)`);
     const hasColumn = columns.some(col => col.name === 'review_of_systems');
     if (!hasColumn) {
-      db.run(`ALTER TABLE physician_notes ADD COLUMN review_of_systems TEXT`);
+      runSql(`ALTER TABLE physician_notes ADD COLUMN review_of_systems TEXT`);
     }
   } catch (err) {
     console.error('Error checking/adding review_of_systems column:', err);
@@ -301,26 +280,26 @@ function initSchema() {
 
   // Add edited_at column for tracking note edits
   try {
-    db.run('ALTER TABLE physician_notes ADD COLUMN edited_at TEXT');
+    runSql('ALTER TABLE physician_notes ADD COLUMN edited_at TEXT');
   } catch (e) {}
 
   // Add differential_diagnosis column
   try {
-    db.run('ALTER TABLE physician_notes ADD COLUMN differential_diagnosis TEXT');
+    runSql('ALTER TABLE physician_notes ADD COLUMN differential_diagnosis TEXT');
   } catch (e) {}
   // Add gynecological_obstetric_history column
   try {
-    db.run('ALTER TABLE physician_notes ADD COLUMN gynecological_obstetric_history TEXT');
+    runSql('ALTER TABLE physician_notes ADD COLUMN gynecological_obstetric_history TEXT');
   } catch (e) {}
   // Add phq2_screening column
   try {
-    db.run('ALTER TABLE physician_notes ADD COLUMN phq2_screening TEXT');
+    runSql('ALTER TABLE physician_notes ADD COLUMN phq2_screening TEXT');
   } catch (e) {}
   // Add advanced_directive column
   try {
-    db.run('ALTER TABLE physician_notes ADD COLUMN advanced_directive TEXT');
+    runSql('ALTER TABLE physician_notes ADD COLUMN advanced_directive TEXT');
   } catch (e) {}
-  db.run(`
+  runSql(`
     CREATE TABLE IF NOT EXISTS nursing_notes (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       patient_mr TEXT NOT NULL,
@@ -338,7 +317,7 @@ function initSchema() {
       FOREIGN KEY (user_id) REFERENCES users(id)
     )
   `);
-  db.run(`
+  runSql(`
     CREATE TABLE IF NOT EXISTS imaging (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       patient_mr TEXT NOT NULL,
@@ -352,7 +331,7 @@ function initSchema() {
       FOREIGN KEY (user_id) REFERENCES users(id)
     )
   `);
-  db.run(`
+  runSql(`
     CREATE TABLE IF NOT EXISTS allergies (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       patient_mr TEXT NOT NULL,
@@ -369,7 +348,7 @@ function initSchema() {
   `);
 
   // Create patient_locks table to track user-patient locks
-  db.run(`
+  runSql(`
     CREATE TABLE IF NOT EXISTS patient_locks (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       patient_mr TEXT NOT NULL,
@@ -380,7 +359,7 @@ function initSchema() {
       FOREIGN KEY (user_id) REFERENCES users(id)
     )
   `);
-  db.run(`
+  runSql(`
     CREATE TABLE IF NOT EXISTS interview_history (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       patient_mr TEXT NOT NULL,
@@ -391,7 +370,7 @@ function initSchema() {
       FOREIGN KEY (user_id) REFERENCES users(id)
     )
   `);
-  db.run(`
+  runSql(`
     CREATE TABLE IF NOT EXISTS patient_vitals (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       patient_mr TEXT NOT NULL,
@@ -410,7 +389,7 @@ function initSchema() {
       FOREIGN KEY (user_id) REFERENCES users(id)
     )
   `);
-  db.run(`
+  runSql(`
     CREATE TABLE IF NOT EXISTS patient_overrides (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       patient_mr TEXT NOT NULL,
@@ -433,81 +412,81 @@ function initSchema() {
 
   // Add columns if they don't exist (for existing databases)
   try {
-    db.run('ALTER TABLE users ADD COLUMN role TEXT DEFAULT "user"');
+    runSql('ALTER TABLE users ADD COLUMN role TEXT DEFAULT "user"');
   } catch (e) {}
   try {
-    db.run('ALTER TABLE patients ADD COLUMN is_shared INTEGER DEFAULT 0');
+    runSql('ALTER TABLE patients ADD COLUMN is_shared INTEGER DEFAULT 0');
   } catch (e) {}
   try {
-    db.run('ALTER TABLE orders ADD COLUMN user_id INTEGER NOT NULL DEFAULT 1');
+    runSql('ALTER TABLE orders ADD COLUMN user_id INTEGER NOT NULL DEFAULT 1');
   } catch (e) {}
   try {
-    db.run('ALTER TABLE orders ADD COLUMN is_shared INTEGER DEFAULT 0');
+    runSql('ALTER TABLE orders ADD COLUMN is_shared INTEGER DEFAULT 0');
   } catch (e) {}
   try {
-    db.run('ALTER TABLE orders ADD COLUMN result TEXT');
+    runSql('ALTER TABLE orders ADD COLUMN result TEXT');
   } catch (e) {}
   try {
-    db.run('ALTER TABLE orders ADD COLUMN result_unlocked INTEGER DEFAULT 0');
+    runSql('ALTER TABLE orders ADD COLUMN result_unlocked INTEGER DEFAULT 0');
   } catch (e) {}
   try {
-    db.run('ALTER TABLE orders ADD COLUMN category TEXT');
+    runSql('ALTER TABLE orders ADD COLUMN category TEXT');
   } catch (e) {}
   try {
-    db.run('ALTER TABLE problems ADD COLUMN user_id INTEGER NOT NULL DEFAULT 1');
+    runSql('ALTER TABLE problems ADD COLUMN user_id INTEGER NOT NULL DEFAULT 1');
   } catch (e) {}
   try {
-    db.run('ALTER TABLE consultations ADD COLUMN user_id INTEGER NOT NULL DEFAULT 1');
+    runSql('ALTER TABLE consultations ADD COLUMN user_id INTEGER NOT NULL DEFAULT 1');
   } catch (e) {}
   try {
-    db.run('ALTER TABLE consultations ADD COLUMN is_shared INTEGER DEFAULT 0');
+    runSql('ALTER TABLE consultations ADD COLUMN is_shared INTEGER DEFAULT 0');
   } catch (e) {}
   try {
-    db.run('ALTER TABLE studies ADD COLUMN user_id INTEGER NOT NULL DEFAULT 1');
+    runSql('ALTER TABLE studies ADD COLUMN user_id INTEGER NOT NULL DEFAULT 1');
   } catch (e) {}
   try {
-    db.run('ALTER TABLE studies ADD COLUMN is_shared INTEGER DEFAULT 0');
+    runSql('ALTER TABLE studies ADD COLUMN is_shared INTEGER DEFAULT 0');
   } catch (e) {}
   try {
-    db.run('ALTER TABLE studies ADD COLUMN result_unlocked INTEGER DEFAULT 0');
+    runSql('ALTER TABLE studies ADD COLUMN result_unlocked INTEGER DEFAULT 0');
   } catch (e) {}
   try {
-    db.run('ALTER TABLE studies ADD COLUMN image_data TEXT');
+    runSql('ALTER TABLE studies ADD COLUMN image_data TEXT');
   } catch (e) {}
   try {
-    db.run('ALTER TABLE nursing_notes ADD COLUMN user_id INTEGER NOT NULL DEFAULT 1');
+    runSql('ALTER TABLE nursing_notes ADD COLUMN user_id INTEGER NOT NULL DEFAULT 1');
   } catch (e) {}
   try {
-    db.run('ALTER TABLE imaging ADD COLUMN user_id INTEGER NOT NULL DEFAULT 1');
+    runSql('ALTER TABLE imaging ADD COLUMN user_id INTEGER NOT NULL DEFAULT 1');
   } catch (e) {}
   try {
-    db.run('ALTER TABLE allergies ADD COLUMN user_id INTEGER NOT NULL DEFAULT 1');
+    runSql('ALTER TABLE allergies ADD COLUMN user_id INTEGER NOT NULL DEFAULT 1');
   } catch (e) {}
   try {
-    db.run('ALTER TABLE allergies ADD COLUMN is_shared INTEGER DEFAULT 0');
+    runSql('ALTER TABLE allergies ADD COLUMN is_shared INTEGER DEFAULT 0');
   } catch (e) {}
   try {
-    db.run('ALTER TABLE patients ADD COLUMN profile_pic TEXT');
+    runSql('ALTER TABLE patients ADD COLUMN profile_pic TEXT');
   } catch (e) {}
   try {
-    db.run('ALTER TABLE patients ADD COLUMN is_generated INTEGER DEFAULT 0');
+    runSql('ALTER TABLE patients ADD COLUMN is_generated INTEGER DEFAULT 0');
   } catch (e) {}
   try {
-    db.run('ALTER TABLE patients ADD COLUMN resp_rate TEXT');
+    runSql('ALTER TABLE patients ADD COLUMN resp_rate TEXT');
   } catch (e) {}
   try {
-    db.run('ALTER TABLE patients ADD COLUMN o2_sat TEXT');
+    runSql('ALTER TABLE patients ADD COLUMN o2_sat TEXT');
   } catch (e) {}
   try {
-    db.run('ALTER TABLE patients ADD COLUMN height TEXT');
+    runSql('ALTER TABLE patients ADD COLUMN height TEXT');
   } catch (e) {}
   try {
-    db.run('ALTER TABLE patients ADD COLUMN bmi TEXT');
+    runSql('ALTER TABLE patients ADD COLUMN bmi TEXT');
   } catch (e) {}
   try {
-    db.run('ALTER TABLE patients ADD COLUMN password_hash TEXT');
+    runSql('ALTER TABLE patients ADD COLUMN password_hash TEXT');
   } catch (e) {}
-  db.run(`
+  runSql(`
     CREATE TABLE IF NOT EXISTS student_patient_access (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       user_id INTEGER NOT NULL,
@@ -518,6 +497,7 @@ function initSchema() {
       FOREIGN KEY (patient_mr) REFERENCES patients(mr)
     )
   `);
+
 }
 
 function seedData() {
