@@ -88,7 +88,6 @@ Remember: reveal information ONLY when asked. Be natural and conversational.`;
   }
 
   const contents = [
-    { role: 'user', parts: [{ text: systemPrompt }] },
     ...(chatHistory || []).map(msg => ({
       role: msg.role === 'user' ? 'user' : 'model',
       parts: [{ text: msg.content }]
@@ -105,9 +104,10 @@ Remember: reveal information ONLY when asked. Be natural and conversational.`;
     let fullReply = '';
     let chunkCount = 0;
     const stream = await genAI.models.generateContentStream({
-      model: 'gemini-3.5-flash',
+      model: process.env.GEMINI_MODEL || 'gemini-3.5-flash',
       contents,
       config: {
+        systemInstruction: systemPrompt,
         temperature: 0.8,
         maxOutputTokens: 512,
       },
