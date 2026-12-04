@@ -1,0 +1,72 @@
+name: CI & Deploy
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+# Required repository secrets for the deploy job:
+#   BH_HOST      - VPS public IP or hostname
+#   BH_USER      - SSH username on the VPS
+#   BH_KEY       - Private SSH key (no passphrase)
+#   BH_REPO_PATH - Absolute path of the repo checkout on the VPS
+# The VPS checkout must track origin/main and have a pm2 process named "emr".
+jobs:
+  test:
+    name: Test & Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            frontend/package-lock.json
+
+      - name: Install backend dependencies
+        run: npm ci
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Run backend tests
+        run: npm test
+
+      - name: Run frontend tests
+        working-directory: frontend
+        run: npm test
+
+      - name: Build frontend
+        working-directory: frontend
+        run: npm run build
+
+  deploy:
+    name: Deploy to VPS
+    runs-on: ubuntu-latest
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    environment: production
+    steps:
+      - name: Deploy over SSH
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.BH_HOST }}
+          username: ${{ secrets.BH_USER }}
+          key: ${{ secrets.BH_KEY }}
+          script: |
+            set -e
+            cd ${{ secrets.BH_REPO_PATH }}
+            git pull --ff-only
+            npm ci
+            (cd frontend && npm ci && npm run build)
+            # Back up the on-disk database before restarting so a bad deploy
+            # can be rolled back (emr.db is gitignored and persists on disk).
+            if [ -f emr.db ]; then cp emr.db "emr.db.bak.$(date +%F)"; fi
+            pm2 restart emr && pm2 save
