@@ -20,7 +20,7 @@ A full-stack Electronic Medical Record (EMR) training system built with Express,
 
 ## Prerequisites
 
-- Node.js (v14 or higher)
+- Node.js (v18 or higher)
 - npm (comes with Node.js)
 
 ## Installation
@@ -41,7 +41,11 @@ A full-stack Electronic Medical Record (EMR) training system built with Express,
    ```
    SESSION_SECRET=your-secret-key-here
    PORT=3000
+   GEMINI_API_KEY=your-gemini-api-key
    ```
+   - `SESSION_SECRET` — secret used to sign session cookies (required in production).
+   - `GEMINI_API_KEY` — used by the AI case generator and AI interview features.
+   - `EMR_DB_PATH` — optional; location of the SQLite file (defaults to `emr.db` in the project root).
 
 ## Running the Application
 
@@ -57,18 +61,50 @@ A full-stack Electronic Medical Record (EMR) training system built with Express,
    ```
 
 3. **Default login**
-   - Username: `demo`
-   - Password: `demo123`
+   - Email: `Admin@gmail.com`
+   - Password: `SecureP@ssw0rd!`
+
+## Testing
+
+The backend ships with a `node:test` suite that runs against a throwaway
+temporary database (never the real `emr.db`):
+
+```bash
+npm test
+```
+
+The suite covers authentication, the patient access gate, CRUD round-trips
+for every clinical resource, the EHR file parser, case generation, and the
+streaming AI interview endpoint.
 
 ## Project Structure
 
 ```
 emr-simulator/
-├── public/
-│   └── index.html          # Frontend application
+├── public/                  # Static assets (frontend build output)
+├── frontend/               # Frontend source (built to frontend/dist)
 ├── routes/
-│   └── patients.js         # API routes for patient operations
-├── database.js             # SQLite database initialization
+│   ├── auth.js             # Auth routes (login, register, me, user)
+│   ├── ehr-upload.js       # EHR document upload/parsing
+│   └── patients/           # Patient routes, split by resource
+│       ├── index.js        # Core patient routes + router mounting
+│       ├── shared.js       # Shared helpers (auth, locking, clinical data)
+│       ├── medications.js  # Medications
+│       ├── orders.js       # Orders
+│       ├── problems.js     # Problem list
+│       ├── consultations.js# Consultations
+│       ├── studies.js      # Diagnostic studies
+│       ├── notes.js        # Physician notes
+│       ├── nursing.js      # Nursing notes
+│       ├── imaging.js      # Medical imaging
+│       ├── allergies.js    # Allergy tracking
+│       ├── interview.js    # AI interview (SSE)
+│       ├── generateCase.js # AI case generation
+│       └── access.js       # Patient access/lock/password
+├── lib/
+│   └── labNames.js         # Lab name normalization
+├── test/                   # node:test suite
+├── database.js             # SQLite (sql.js) initialization and persistence
 ├── server.js               # Express server setup
 ├── package.json            # Dependencies and scripts
 └── README.md               # This file
