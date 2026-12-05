@@ -125,8 +125,11 @@
 .page-header {
   display: flex; align-items: center;
   justify-content: space-between;
-  /* Match .content's horizontal gutter so the header aligns with the grid below. */
-  padding: 0 var(--gutter-x);
+  /* Match .content's horizontal gutter so the header aligns with the grid
+     below, plus the app-standard 20px top offset (--gutter-y) so the title
+     isn't flush with the top edge (same start as .content / .wellness-page /
+     landing main). */
+  padding: var(--gutter-y) var(--gutter-x) 0;
   margin-bottom: 16px;
   /* Mobile (≤880px): the title/meta/button group exceed a 390px viewport —
      wrap onto more rows instead of stretching the page. No-op on desktop. */

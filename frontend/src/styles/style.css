@@ -10,6 +10,9 @@
      Internal section spacing stays on the same 4px/8px rhythm. */
   --gutter-x: 20px;
   --gutter-y: 20px;
+  /* Mirrors emr.css --blue-mid so the wellness page header can match the EMR
+     .page-title color (separate route bundle, same value). */
+  --blue-mid: #1565c0;
 }
 
 * {
@@ -618,20 +621,46 @@ footer {
 .wellness-page {
   max-width: 1180px;
   margin: 0 auto;
-  /* --gutter-y + 8px top (28px, 4px rhythm), --gutter-x sides, 72px (8px
-     rhythm) bottom breathing room. */
-  padding: calc(var(--gutter-y) + 8px) var(--gutter-x) 72px;
+  /* Same container treatment as the landing main: the centered 1180px box
+     (min(1180px, 100% - 2*--gutter-x)) already provides the 20px inset at
+     narrow widths, so no extra horizontal padding (was 20px on top of the
+     container → 40px effective at 390, 70px at 1280 vs the landing's 50px).
+     Top = app-standard --gutter-y; 72px (8px rhythm) bottom breathing room. */
+  padding: var(--gutter-y) 0 72px;
 }
 
+/* Same convention as the EMR .page-header: left-aligned title + sub line,
+   back-link on the right, same top offset and side gutters. */
 .wellness-header {
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
   margin-bottom: 24px;
 }
 
+.wellness-heading {
+  display: flex;
+  flex-direction: column;
+}
+
 .wellness-header h1 {
-  color: var(--cnu-blue);
-  font-size: 2.6rem;
-  margin: 12px 0 6px;
+  /* Matches emr.css .page-title (15px/600/--blue-mid) so every internal page
+     header shares one typographic standard. */
+  color: var(--blue-mid);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.wellness-header .subtitle {
+  /* Matches emr.css .page-sub. */
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 400;
 }
 
 .video-gallery {

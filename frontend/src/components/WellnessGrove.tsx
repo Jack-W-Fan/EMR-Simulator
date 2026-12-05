@@ -10,11 +10,13 @@ export function WellnessGrove() {
   return (
     <main className="wellness-page">
       <header className="wellness-header">
+        <div className="wellness-heading">
+          <h1>Wellness Grove</h1>
+          <p className="subtitle">A digital city for learning quantitative thinking about health data</p>
+        </div>
         <Link to="/" className="text-link">
           ← Back to CNU Tech
         </Link>
-        <h1>Wellness Grove</h1>
-        <p className="subtitle">A digital city for learning quantitative thinking about health data</p>
       </header>
 
       <section className="video-gallery">
