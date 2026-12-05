@@ -82,14 +82,23 @@ export function Schedule({ onSelect }: { onSelect: (mr: string) => void }) {
 
   const colCount = isAdmin ? 10 : 9;
 
+  // Matches main's emr.js: "Friday, December 4, 2026".
+  const dateLabel = new Date().toLocaleDateString('en-US', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
+
   return (
     <div className="emr-page">
-      <div className="schedule-header">
+      <div className="page-header">
         <div>
-          <h1>Patient Schedule</h1>
-          <div className="subtitle">
-            {user?.displayName || user?.email || 'EMR Simulator'} • {stats.total} patients
-          </div>
+          <div className="page-title">Daily Schedule</div>
+          <div className="page-sub">{dateLabel}</div>
+        </div>
+        <div className="page-sub" style={{ textAlign: 'right' }}>
+          {user?.displayName || user?.email || 'EMR Simulator'} &middot; {stats.total} patients
         </div>
         <div className="actions">
           <button onClick={() => setShowAdd(true)}>+ Add Patient</button>
