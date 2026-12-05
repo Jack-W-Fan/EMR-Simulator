@@ -3,7 +3,7 @@ import { api } from '../api';
 import { useNoteDraft, type NoteDraft } from '../hooks/useNoteDraft';
 import type { FullPatient, PhysicianNote } from '../types';
 import { stripHtml } from '../lib/esc';
-import { Field } from './ui';
+import { Field, Modal } from './ui';
 
 interface FieldDef {
   key: string;
@@ -86,6 +86,12 @@ export function EncounterForm({ patient }: { patient: FullPatient }) {
     setShowForm(true);
   };
 
+  const closeForm = () => {
+    setShowForm(false);
+    setEditingId(null);
+    setForm(emptyForm());
+  };
+
   const onChange = (key: string, value: string) => {
     setForm((prev) => ({ ...prev, [key]: value }));
     // Autosave only new-note drafts (audit #5: don't let a draft shadow an edit).
@@ -139,41 +145,38 @@ export function EncounterForm({ patient }: { patient: FullPatient }) {
 
   if (showForm) {
     return (
-      <form className="note-form" onSubmit={save}>
-        <h2>{editingId === null ? 'New Encounter Note' : 'Edit Encounter Note'}</h2>
-        {draftNotice && (
-          <div className="status-message" style={{ color: 'var(--blue-mid)' }}>
-            A draft note has been restored from auto-save.
+      <Modal
+        open
+        title={editingId === null ? 'New Encounter Note' : 'Edit Encounter Note'}
+        onClose={closeForm}
+      >
+        <form className="note-form" onSubmit={save}>
+          {draftNotice && (
+            <div className="status-message" style={{ color: 'var(--blue-mid)' }}>
+              A draft note has been restored from auto-save.
+            </div>
+          )}
+          {fieldDefs.map((fd) => (
+            <Field key={fd.key} label={fd.label}>
+              <textarea
+                rows={3}
+                placeholder={fd.placeholder}
+                value={form[fd.key] || ''}
+                onChange={(e) => onChange(fd.key, e.target.value)}
+              />
+            </Field>
+          ))}
+          {error && <div className="status-message" style={{ color: 'var(--red-text)' }}>{error}</div>}
+          <div className="modal-actions">
+            <button type="button" className="btn btn-outline" onClick={closeForm}>
+              Cancel
+            </button>
+            <button type="submit" className="btn btn-blue" disabled={busy}>
+              {busy ? 'Saving…' : 'Save Note'}
+            </button>
           </div>
-        )}
-        {fieldDefs.map((fd) => (
-          <Field key={fd.key} label={fd.label}>
-            <textarea
-              rows={3}
-              placeholder={fd.placeholder}
-              value={form[fd.key] || ''}
-              onChange={(e) => onChange(fd.key, e.target.value)}
-            />
-          </Field>
-        ))}
-        {error && <div className="status-message" style={{ color: 'var(--red-text)' }}>{error}</div>}
-        <div className="modal-actions">
-          <button
-            type="button"
-            className="btn btn-outline"
-            onClick={() => {
-              setShowForm(false);
-              setEditingId(null);
-              setForm(emptyForm());
-            }}
-          >
-            Cancel
-          </button>
-          <button type="submit" className="btn btn-blue" disabled={busy}>
-            {busy ? 'Saving…' : 'Save Note'}
-          </button>
-        </div>
-      </form>
+        </form>
+      </Modal>
     );
   }
 
