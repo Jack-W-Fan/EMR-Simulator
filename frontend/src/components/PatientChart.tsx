@@ -17,17 +17,18 @@ import { ProblemsPanel } from './ProblemsPanel';
 import { ProfileForm } from './ProfileForm';
 import { Interview } from './Interview';
 
+// Section tabs — labels, icons and order match main's emr.html exactly.
 const SECTIONS = [
-  { id: 'note', label: 'Note', icon: 'ti-note' },
-  { id: 'nursing', label: 'Nursing', icon: 'ti-heartbeat' },
-  { id: 'meds', label: 'Meds', icon: 'ti-pill' },
+  { id: 'note', label: 'Note', icon: 'ti-notes' },
+  { id: 'nursing', label: 'Nursing', icon: 'ti-stethoscope' },
+  { id: 'meds', label: 'Medications', icon: 'ti-pill' },
   { id: 'allergies', label: 'Allergies', icon: 'ti-alert-triangle' },
-  { id: 'labs', label: 'Labs', icon: 'ti-flask' },
-  { id: 'imaging', label: 'Imaging', icon: 'ti-image' },
-  { id: 'studies', label: 'Studies', icon: 'ti-file-text' },
-  { id: 'orders', label: 'Orders', icon: 'ti-list' },
-  { id: 'consults', label: 'Consults', icon: 'ti-users' },
-  { id: 'problems', label: 'Problems', icon: 'ti-target' },
+  { id: 'labs', label: 'Lab Results', icon: 'ti-test-pipe' },
+  { id: 'imaging', label: 'Imaging', icon: 'ti-photo-scan' },
+  { id: 'studies', label: 'Studies', icon: 'ti-report-search' },
+  { id: 'orders', label: 'Orders', icon: 'ti-clipboard-plus' },
+  { id: 'consults', label: 'Consultations', icon: 'ti-users' },
+  { id: 'problems', label: 'Problems', icon: 'ti-list-check' },
 ];
 
 export function PatientChart({ mr, onBack }: { mr: string; onBack: () => void }) {
@@ -185,10 +186,10 @@ export function PatientChart({ mr, onBack }: { mr: string; onBack: () => void })
         {SECTIONS.map((s) => (
           <button
             key={s.id}
-            className={section === s.id ? 'section-tab active' : 'section-tab'}
+            className={section === s.id ? 'sec-tab active' : 'sec-tab'}
             onClick={() => setSection(s.id)}
           >
-            <i className={`ti ${s.icon}`} /> {s.label}
+            <i className={`ti ${s.icon}`} />{s.label}
           </button>
         ))}
       </div>
