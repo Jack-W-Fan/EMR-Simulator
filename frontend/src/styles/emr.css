@@ -330,6 +330,8 @@
 }
 .modal h3 { font-size: 15px; font-weight: 600; color: var(--blue-mid); margin-bottom: 16px; }
 .modal-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+/* Shared action row used inside Modal children (matches main's .modal-footer). */
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
 
 .emr-page ::-webkit-scrollbar { width: 6px; height: 6px; }
 .emr-page ::-webkit-scrollbar-track { background: transparent; }
