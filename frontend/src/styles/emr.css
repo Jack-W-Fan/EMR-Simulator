@@ -23,7 +23,11 @@
 }
 
 .emr-page {
-  min-height: 100vh;
+  /* Matches main's .screen.active: full-viewport flex column so .content
+     (flex: 1; overflow-y: auto) scrolls while the bars stay fixed. */
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
   font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
   font-size: 13px;
   background: var(--bg);
