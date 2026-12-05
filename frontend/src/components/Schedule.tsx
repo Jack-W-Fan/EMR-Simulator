@@ -104,13 +104,25 @@ export function Schedule({ onSelect }: { onSelect: (mr: string) => void }) {
         <div className="page-sub" style={{ textAlign: 'right' }}>
           {user?.displayName || user?.email || 'EMR Simulator'} &middot; {stats.total} patients
         </div>
-        <div className="actions">
-          <button onClick={() => setShowAdd(true)}>+ Add Patient</button>
-          <button onClick={() => setShowGen(true)}>Generate Case</button>
-          <button onClick={() => setShowUpload(true)}>Upload EHR</button>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <button className="btn btn-outline" onClick={() => { setQuery(''); void load(); }}>
+            <i className="ti ti-refresh" /> Refresh
+          </button>
+          <button className="btn btn-green" onClick={() => setShowAdd(true)}>
+            <i className="ti ti-plus" /> New Patient
+          </button>
+          <button className="btn btn-blue" onClick={() => setShowUpload(true)}>
+            <i className="ti ti-file-upload" /> Upload EHR
+          </button>
+          <button className="btn btn-purple" onClick={() => setShowGen(true)}>
+            <i className="ti ti-sparkles" /> Generate Case
+          </button>
         </div>
       </div>
 
+      {/* Main layout: .content wrapper like the original (flex child of
+          .emr-page carrying 16px 20px padding). */}
+      <div className="content">
       {loadError && patients.length === 0 && (
         <div className="status-message" style={{ color: 'var(--red)' }} role="status">
           {loadError}
@@ -263,6 +275,7 @@ export function Schedule({ onSelect }: { onSelect: (mr: string) => void }) {
             )}
           </tbody>
         </table>
+      </div>
       </div>
 
       <Modal open={showAdd} title="Add Patient" onClose={() => setShowAdd(false)}>
