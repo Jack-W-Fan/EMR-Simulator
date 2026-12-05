@@ -15,12 +15,13 @@ A full-stack Electronic Medical Record (EMR) training system built with Express,
   - Nursing notes with vital signs
   - Allergy tracking with drug allergy alerts
 - **Status Management**: Click-to-change status for patients, orders, consultations, studies, and problems via dropdown menus
-- **Authentication**: Session-based login system with password hashing
-- **Responsive Design**: Clean, modern UI with Tabler icons
+- **AI Features**: AI case generation and streaming AI patient interview (Gemini)
+- **Authentication**: Session-based login with bcryptjs password hashing and a server-side patient password gate
+- **Responsive Design**: Clean, modern UI with Tabler icons; mobile-friendly down to 390px
 
 ## Prerequisites
 
-- Node.js (v18 or higher)
+- Node.js 22 (see `.nvmrc`)
 - npm (comes with Node.js)
 
 ## Installation
@@ -28,12 +29,13 @@ A full-stack Electronic Medical Record (EMR) training system built with Express,
 1. **Clone the repository**
    ```bash
    git clone https://github.com/Jack-W-Fan/EMR-Simulator
-   cd emr-simulator
+   cd EMR-Simulator
    ```
 
-2. **Install dependencies**
+2. **Install dependencies** (backend and frontend)
    ```bash
    npm install
+   cd frontend && npm install && cd ..
    ```
 
 3. **Create environment file**
@@ -42,85 +44,108 @@ A full-stack Electronic Medical Record (EMR) training system built with Express,
    SESSION_SECRET=your-secret-key-here
    PORT=3000
    GEMINI_API_KEY=your-gemini-api-key
+   GEMINI_MODEL=gemini-3.5-flash
    ```
    - `SESSION_SECRET` — secret used to sign session cookies (required in production).
    - `GEMINI_API_KEY` — used by the AI case generator and AI interview features.
+   - `GEMINI_MODEL` — optional; defaults to `gemini-3.5-flash`.
    - `EMR_DB_PATH` — optional; location of the SQLite file (defaults to `emr.db` in the project root).
 
 ## Running the Application
 
-1. **Start the server**
+1. **Build the frontend** (Express serves `frontend/dist`)
+   ```bash
+   cd frontend && npm run build && cd ..
+   ```
+
+2. **Start the server**
    ```bash
    npm start
    ```
 
-2. **Access the application**
+3. **Access the application**
    Open your browser and navigate to:
    ```
    http://localhost:3000
    ```
 
-3. **Default login**
+4. **Default login**
    - Email: `Admin@gmail.com`
    - Password: `SecureP@ssw0rd!`
 
+For frontend development with hot reload, run `cd frontend && npm run dev` (Vite dev server proxies `/api` to the Express server on :3000).
+
 ## Testing
 
-The backend ships with a `node:test` suite that runs against a throwaway
-temporary database (never the real `emr.db`):
+**Backend** — `node:test` suite running against a throwaway temporary database (never the real `emr.db`):
 
 ```bash
 npm test
 ```
 
-The suite covers authentication, the patient access gate, CRUD round-trips
-for every clinical resource, the EHR file parser, case generation, and the
-streaming AI interview endpoint.
+Covers authentication, the patient access gate, CRUD round-trips for every clinical resource, the EHR file parser, case generation, and the streaming AI interview endpoint.
+
+**Frontend** — Vitest component tests:
+
+```bash
+cd frontend && npx vitest run
+```
 
 ## Project Structure
 
 ```
-emr-simulator/
-├── public/                  # Static assets (frontend build output)
-├── frontend/               # Frontend source (built to frontend/dist)
+EMR-Simulator/
+├── frontend/                # Vite + React 18 + TypeScript frontend (built to frontend/dist)
+│   ├── src/
+│   │   ├── components/      # Page and panel components (Schedule, PatientChart, panels, ui)
+│   │   ├── hooks/           # useAuth, usePatient, useNoteDraft
+│   │   ├── lib/             # esc.ts (escaping), report.ts (docx generation)
+│   │   ├── styles/          # style.css (landing), emr.css (EMR route chunk)
+│   │   ├── App.tsx          # HashRouter routes (/#/emr, /#/wellness-grove)
+│   │   └── api.ts           # API client
+│   └── package.json
 ├── routes/
-│   ├── auth.js             # Auth routes (login, register, me, user)
-│   ├── ehr-upload.js       # EHR document upload/parsing
-│   └── patients/           # Patient routes, split by resource
-│       ├── index.js        # Core patient routes + router mounting
-│       ├── shared.js       # Shared helpers (auth, locking, clinical data)
-│       ├── medications.js  # Medications
-│       ├── orders.js       # Orders
-│       ├── problems.js     # Problem list
-│       ├── consultations.js# Consultations
-│       ├── studies.js      # Diagnostic studies
-│       ├── notes.js        # Physician notes
-│       ├── nursing.js      # Nursing notes
-│       ├── imaging.js      # Medical imaging
-│       ├── allergies.js    # Allergy tracking
-│       ├── interview.js    # AI interview (SSE)
-│       ├── generateCase.js # AI case generation
-│       └── access.js       # Patient access/lock/password
+│   ├── auth.js              # Auth routes (login, register, me, user)
+│   ├── ehr-upload.js        # EHR document upload/parsing
+│   └── patients/            # Patient routes, split by resource
+│       ├── index.js         # Core patient routes + router mounting
+│       ├── shared.js        # Shared helpers (auth, locking, clinical data)
+│       ├── medications.js   # Medications
+│       ├── orders.js        # Orders
+│       ├── problems.js      # Problem list
+│       ├── consultations.js # Consultations
+│       ├── studies.js       # Diagnostic studies
+│       ├── notes.js         # Physician notes
+│       ├── nursing.js       # Nursing notes
+│       ├── imaging.js       # Medical imaging
+│       ├── allergies.js     # Allergy tracking
+│       ├── interview.js     # AI interview (SSE)
+│       ├── generateCase.js  # AI case generation
+│       └── access.js        # Patient access/lock/password
 ├── lib/
-│   └── labNames.js         # Lab name normalization
-├── test/                   # node:test suite
-├── database.js             # SQLite (sql.js) initialization and persistence
-├── server.js               # Express server setup
-├── package.json            # Dependencies and scripts
-└── README.md               # This file
+│   └── labNames.js          # Lab name normalization
+├── test/                    # node:test suite
+├── database.js              # SQLite (node:sqlite DatabaseSync) initialization and persistence
+├── server.js                # Express server setup
+├── .github/workflows/
+│   └── ci-deploy.yml        # CI (tests) + CD (SSH deploy to Bluehost with pm2)
+├── package.json
+└── README.md
 ```
 
 ## Technologies Used
 
-- **Backend**: Node.js, Express.js
-- **Database**: SQLite (via sql.js)
-- **Authentication**: express-session with bcryptjs for password hashing
-- **Frontend**: Vanilla JavaScript, HTML, CSS
+- **Backend**: Node.js 22, Express.js
+- **Database**: SQLite via the built-in `node:sqlite` module (no native compilation needed)
+- **Authentication**: express-session with bcryptjs password hashing
+- **Frontend**: React 18, TypeScript, Vite, react-router (HashRouter)
+- **AI**: Google Gemini (`@google/genai`) for case generation and the interview
 - **Icons**: Tabler Icons
 
 ## Database Schema
 
 The application uses SQLite with the following tables:
+- `users` - Account holders
 - `patients` - Patient demographics and appointment info
 - `medications` - Patient medications
 - `orders` - Lab, imaging, consult, and study orders
@@ -131,6 +156,8 @@ The application uses SQLite with the following tables:
 - `nursing_notes` - Nursing documentation with vital signs
 - `allergies` - Patient allergy tracking
 - `imaging` - Medical imaging attachments
+
+Indexes are created on `patient_mr` columns and `users.email` for fast lookups.
 
 ## API Endpoints
 
@@ -200,6 +227,18 @@ To reset the database (delete all data):
 1. Stop the server
 2. Delete the `.db` file in the project root
 3. Restart the server (database will be recreated)
+
+## Deployment (Bluehost VPS + GitHub Actions)
+
+The `CI & Deploy` workflow (`.github/workflows/ci-deploy.yml`) runs on pushes to `main`/`develop` and pull requests to `main`:
+
+1. **Test & build** — backend `node:test` suite + frontend Vitest + `vite build`
+2. **Deploy** (only on `main`) — SSHes into the VPS, runs `git pull`, `npm ci`, rebuilds the frontend, backs up `emr.db`, and restarts the pm2 process named `emr`
+
+**One-time setup:**
+- VPS: Node.js 22, the repo checked out at `BH_REPO_PATH` tracking `origin/main`, and a pm2 process named `emr` running `node server.js`
+- GitHub repository secrets: `BH_HOST`, `BH_USER`, `BH_KEY` (private SSH key, no passphrase), `BH_REPO_PATH`
+- VPS `.env`: at minimum a real `SESSION_SECRET`, `GEMINI_API_KEY`, and `PORT`
 
 ## License
 
