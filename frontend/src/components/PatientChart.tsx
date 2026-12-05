@@ -100,7 +100,7 @@ export function PatientChart({ mr, onBack }: { mr: string; onBack: () => void })
 
   if (locked) {
     return (
-      <div>
+      <div className="emr-page">
         <nav className="nav-bar">
           <button className="nav-item" onClick={onBack}>
             <i className="ti ti-arrow-left" /> Schedule
@@ -135,7 +135,7 @@ export function PatientChart({ mr, onBack }: { mr: string; onBack: () => void })
   if (!patient) return null;
 
   return (
-    <div>
+    <div className="emr-page">
       <nav className="nav-bar">
         <button className="nav-item" onClick={onBack}>
           <i className="ti ti-arrow-left" /> Schedule

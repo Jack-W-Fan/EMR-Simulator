@@ -83,7 +83,7 @@ export function Schedule({ onSelect }: { onSelect: (mr: string) => void }) {
   const colCount = isAdmin ? 10 : 9;
 
   return (
-    <div>
+    <div className="emr-page">
       <div className="schedule-header">
         <div>
           <h1>Patient Schedule</h1>

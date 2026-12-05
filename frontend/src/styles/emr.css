@@ -1,6 +1,10 @@
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+/* Global rules are scoped to the EMR page root (.emr-page, applied by
+   Schedule/PatientChart) so they don't leak onto the landing/login page,
+   which shares this bundle but must render exactly like the original
+   style.css-only page. */
+.emr-page, .emr-page *, .emr-page *::before, .emr-page *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-:root {
+.emr-page {
   --blue-dark:   #0d47a1;
   --blue-mid:    #1565c0;
   --blue-light:  #1976d2;
@@ -18,8 +22,8 @@
   --shadow:      0 2px 8px rgba(0,0,0,0.10);
 }
 
-html, body {
-  height: 100%;
+.emr-page {
+  min-height: 100vh;
   font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
   font-size: 13px;
   background: var(--bg);
@@ -153,8 +157,8 @@ html, body {
   overflow: hidden;
   box-shadow: var(--shadow);
 }
-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-thead { background: var(--blue-mid); }
+.emr-page table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.emr-page thead { background: var(--blue-mid); }
 thead th {
   color: white; font-size: 11px; font-weight: 600;
   padding: 10px 10px; text-align: left;
@@ -163,11 +167,11 @@ thead th {
   text-transform: uppercase; letter-spacing: 0.3px;
 }
 thead th:last-child { border-right: none; }
-tbody tr { border-bottom: 1px solid #f0f0f0; cursor: pointer; transition: background 0.1s; }
-tbody tr:last-child { border-bottom: none; }
-tbody tr:hover { background: var(--blue-pale); }
-tbody tr.selected { background: #bbdefb; }
-td { padding: 9px 10px; color: var(--text-main); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.emr-page tbody tr { border-bottom: 1px solid #f0f0f0; cursor: pointer; transition: background 0.1s; }
+.emr-page tbody tr:last-child { border-bottom: none; }
+.emr-page tbody tr:hover { background: var(--blue-pale); }
+.emr-page tbody tr.selected { background: #bbdefb; }
+.emr-page td { padding: 9px 10px; color: var(--text-main); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .badge {
   display: inline-flex; align-items: center; gap: 5px;
@@ -323,9 +327,9 @@ td { padding: 9px 10px; color: var(--text-main); font-size: 12px; overflow: hidd
 .modal h3 { font-size: 15px; font-weight: 600; color: var(--blue-mid); margin-bottom: 16px; }
 .modal-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
 
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+.emr-page ::-webkit-scrollbar { width: 6px; height: 6px; }
+.emr-page ::-webkit-scrollbar-track { background: transparent; }
+.emr-page ::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
 
 @media (max-width: 700px) {
   .stats-row { flex-wrap: wrap; }
