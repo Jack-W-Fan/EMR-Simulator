@@ -121,6 +121,16 @@
   /* Match .content's horizontal padding so the header aligns with the grid below. */
   padding: 0 20px;
   margin-bottom: 16px;
+  /* Mobile (≤880px): the title/meta/button group exceed a 390px viewport —
+     wrap onto more rows instead of stretching the page. No-op on desktop. */
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+/* Action-button group in .page-header (was an inline-style div). */
+.header-actions {
+  display: flex; gap: 8px;
+  flex-wrap: wrap;
 }
 /* .page-title is an <h1> element (heading semantics); classes carry the styling
    so the element swap is visually inert despite UA heading defaults. */
@@ -173,9 +183,15 @@
   background: var(--white);
   border-radius: 6px;
   border: 1px solid var(--border);
-  overflow: hidden;
+  /* Wide schedules scroll inside the card instead of forcing the page
+     into a horizontal scrollbar (page-level overflow). */
+  overflow-x: auto;
   box-shadow: var(--shadow);
 }
+/* Keep the schedule readable on narrow viewports: below this width the
+   table scrolls horizontally within .table-wrap. Desktop wraps are wider
+   than 720px, so this is a no-op at ≥881px. */
+.schedule-table { min-width: 720px; }
 .emr-page table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .emr-page thead { background: var(--blue-mid); }
 .emr-page thead th {
@@ -275,6 +291,9 @@
 .action-bar {
   background: var(--green); padding: 8px 14px;
   display: flex; gap: 8px; align-items: center; flex-shrink: 0;
+  /* Mobile (≤880px): tabs are nowrap and can exceed a 390px viewport —
+     let the bar scroll instead of stretching the whole page. */
+  overflow-x: auto;
 }
 .action-bar-black { background: var(--black-bar); }
 .action-bar .btn-tab {

@@ -109,7 +109,7 @@ export function Schedule({ onSelect }: { onSelect: (mr: string) => void }) {
           <span aria-hidden="true">&middot;</span>
           <span>{stats.total} patients</span>
         </div>
-        <div style={{ display: 'flex', gap: 8 }}>
+        <div className="header-actions">
           <button className="btn btn-outline" onClick={() => { setQuery(''); void load(); }}>
             <i className="ti ti-refresh" /> Refresh
           </button>
