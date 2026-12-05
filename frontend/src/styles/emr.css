@@ -329,10 +329,14 @@
 .modal {
   background: white; border-radius: 8px; padding: 28px 32px;
   width: 100%; max-width: 380px; box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+  max-height: 85vh; display: flex; flex-direction: column;
 }
+/* Body scrolls; action rows stay pinned to the bottom of long forms. */
+.modal-body { flex: 1; min-height: 0; overflow-y: auto; }
+.modal-body .modal-actions, .modal-body .modal-footer { position: sticky; bottom: 0; background: white; }
 .modal h3 { font-size: 15px; font-weight: 600; color: var(--blue-mid); margin-bottom: 16px; }
 .modal.wide { max-width: 560px; }
-.modal-header { display: flex; align-items: flex-start; gap: 12px; }
+.modal-header { display: flex; align-items: flex-start; gap: 12px; flex-shrink: 0; }
 .modal-header h3 { flex: 1; }
 .modal-close {
   margin-left: auto; flex-shrink: 0;

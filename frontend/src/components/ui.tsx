@@ -38,7 +38,7 @@ export function Modal({
             <i className="ti ti-x" aria-hidden="true" />
           </button>
         </div>
-        {children}
+        <div className="modal-body">{children}</div>
       </div>
     </div>
   );
