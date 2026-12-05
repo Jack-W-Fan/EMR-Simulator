@@ -26,7 +26,9 @@ body {
 }
 
 main {
-  width: min(1180px, calc(100% - 36px));
+  /* One content-grid standard app-wide: 20px horizontal gutters at every
+     breakpoint (matches .content's 16px 20px). */
+  width: min(1180px, calc(100% - 40px));
   margin: 0 auto;
 }
 
@@ -254,7 +256,8 @@ button:disabled:active {
 
 .program-card {
   position: relative;
-  display: block;
+  display: flex;
+  flex-direction: column;
   min-height: 80px;
   padding: 12px 16px;
   border: 1px solid var(--border);
@@ -326,7 +329,7 @@ button:disabled:active {
 
 footer {
   flex-shrink: 0;
-  padding: 8px 18px;
+  padding: 8px 20px;
   border-top: 1px solid var(--border);
   color: var(--muted);
   font-size: 0.86rem;
@@ -442,10 +445,6 @@ footer {
 }
 
 @media (max-width: 560px) {
-  main {
-    width: min(100% - 28px, 1180px);
-  }
-
   .hero {
     align-items: flex-start;
     flex-direction: column;
@@ -524,7 +523,7 @@ footer {
 .wellness-page {
   max-width: 1180px;
   margin: 0 auto;
-  padding: 28px 24px 70px;
+  padding: 28px 20px 70px;
 }
 
 .wellness-header {

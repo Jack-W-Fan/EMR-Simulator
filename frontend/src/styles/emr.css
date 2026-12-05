@@ -144,6 +144,9 @@
   flex: 1; background: var(--white);
   border-radius: 6px; border: 1px solid var(--border);
   padding: 12px 16px;
+  /* Equal heights within a row: stretch (flex default) + flex-column so
+     the number/label block centers instead of leaving ragged gaps. */
+  display: flex; flex-direction: column; justify-content: center;
 }
 .stat-card .num { font-size: 24px; font-weight: 700; }
 .stat-card .lbl { font-size: 11px; color: var(--text-muted); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.4px; }
@@ -289,7 +292,7 @@
 }
 
 .action-bar {
-  background: var(--green); padding: 8px 14px;
+  background: var(--green); padding: 8px 20px;
   display: flex; gap: 8px; align-items: center; flex-shrink: 0;
   /* Mobile (≤880px): tabs are nowrap and can exceed a 390px viewport —
      let the bar scroll instead of stretching the whole page. */
@@ -309,7 +312,7 @@
 
 .section-tabs {
   background: var(--blue-dark); display: flex; align-items: center;
-  padding: 8px 14px; gap: 4px; overflow-x: auto; flex-shrink: 0;
+  padding: 8px 20px; gap: 4px; overflow-x: auto; flex-shrink: 0;
 }
 .sec-tab {
   color: rgba(255,255,255,0.85); font-size: 11px;
