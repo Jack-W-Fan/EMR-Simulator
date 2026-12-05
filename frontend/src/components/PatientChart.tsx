@@ -128,10 +128,10 @@ export function PatientChart({ mr, onBack }: { mr: string; onBack: () => void })
           />
           {pwError && <div className="status-message" style={{ color: 'var(--red)' }}>{pwError}</div>}
           <div className="modal-actions">
-            <button className="cancel" onClick={onBack}>
+            <button className="btn btn-outline" onClick={onBack}>
               Back
             </button>
-            <button onClick={handleVerify}>Unlock</button>
+            <button className="btn btn-blue" onClick={handleVerify}>Unlock</button>
           </div>
         </div>
       </div>

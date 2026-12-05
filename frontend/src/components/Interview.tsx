@@ -96,8 +96,8 @@ export function Interview({ mr, open, onClose }: { mr: string; open: boolean; on
                   maxWidth: '80%',
                   padding: '8px 12px',
                   borderRadius: 8,
-                  background: m.role === 'user' ? 'var(--primary)' : '#eef2f7',
-                  color: m.role === 'user' ? '#fff' : 'var(--text)',
+                  background: m.role === 'user' ? 'var(--blue-mid)' : '#eef2f7',
+                  color: m.role === 'user' ? '#fff' : 'var(--text-main)',
                   whiteSpace: 'pre-wrap',
                 }}
               >
@@ -106,7 +106,7 @@ export function Interview({ mr, open, onClose }: { mr: string; open: boolean; on
             </div>
           ))
         )}
-        {busy && <div style={{ color: 'var(--muted)', fontSize: 13, marginTop: 4 }}>Thinking…</div>}
+        {busy && <div style={{ color: 'var(--text-muted)', fontSize: 13, marginTop: 4 }}>Thinking…</div>}
       </div>
       <div style={{ display: 'flex', gap: 8 }}>
         <input
@@ -117,7 +117,7 @@ export function Interview({ mr, open, onClose }: { mr: string; open: boolean; on
           disabled={busy}
           style={{ flex: 1, padding: '8px 10px', border: '1px solid var(--border)', borderRadius: 6 }}
         />
-        <button className="btn btn-primary" onClick={() => void send(input)} disabled={busy || !input.trim()}>
+        <button className="btn btn-blue" onClick={() => void send(input)} disabled={busy || !input.trim()}>
           {busy ? '…' : 'Send'}
         </button>
       </div>

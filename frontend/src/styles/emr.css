@@ -95,13 +95,15 @@
 
 .field { margin-bottom: 16px; }
 .field label { display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 4px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.4px; }
-.field input {
+/* .field covers inputs and selects alike; selects must not fall back to UA styling. */
+.field input, .field select {
   width: 100%; height: 38px;
   border: 1px solid #bbb; border-radius: 4px;
   padding: 0 12px; font-size: 13px; color: var(--text-main);
   background: #fafafa; outline: none; transition: border-color 0.15s;
+  font-family: inherit;
 }
-.field input:focus { border-color: var(--blue-mid); background: white; box-shadow: 0 0 0 3px rgba(21,101,192,0.12); }
+.field input:focus, .field select:focus { border-color: var(--blue-mid); background: white; box-shadow: 0 0 0 3px rgba(21,101,192,0.12); }
 
 .page-header {
   display: flex; align-items: center;
@@ -137,6 +139,9 @@
   transition: background 0.15s, transform 0.1s;
 }
 .btn:active { transform: scale(0.97); }
+/* Busy forms everywhere pass disabled={busy} — give it visible feedback. */
+.btn:disabled, button:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn:disabled:active { transform: none; }
 .btn-blue { background: var(--blue-mid); color: white; }
 .btn-blue:hover { background: var(--blue-dark); }
 .btn-green { background: var(--green); color: white; }
@@ -338,7 +343,8 @@
 .modal-body { flex: 1; min-height: 0; overflow-y: auto; }
 .modal-body .modal-actions, .modal-body .modal-footer { position: sticky; bottom: 0; background: white; }
 .modal h3 { font-size: 15px; font-weight: 600; color: var(--blue-mid); margin-bottom: 16px; }
-.modal.wide { max-width: 560px; }
+/* Wide variant (AI Interview chat) — spec §4.2 standard. */
+.modal.wide { max-width: 640px; }
 .modal-header { display: flex; align-items: flex-start; gap: 12px; flex-shrink: 0; }
 .modal-header h3 { flex: 1; }
 .modal-close {
@@ -351,6 +357,64 @@
 }
 .modal-close:hover { background: #eee; color: var(--text-main); }
 .modal-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+/* Shared action row used inside Modal children (matches main's .modal-footer). */
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+
+/* Full-screen status placeholders (route loading, not-found, patient loading). */
+.screen-loading {
+  min-height: 100vh; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 12px;
+  font-size: 13px; color: var(--text-muted);
+}
+.screen-loading button {
+  height: 34px; padding: 0 14px; border: none; border-radius: 4px;
+  background: var(--blue-mid); color: white; font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: background 0.15s, transform 0.1s;
+}
+.screen-loading button:hover { background: var(--blue-dark); }
+.screen-loading button:active { transform: scale(0.97); }
+
+/* Nav-bar title on the locked-patient screen. */
+.nav-title { color: white; font-size: 13px; font-weight: 600; padding: 0 8px; }
+
+/* Locked-record password prompt — centered card inside .emr-page. */
+.password-prompt {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 12px; padding: 24px; text-align: center;
+}
+.password-prompt h2 { font-size: 15px; font-weight: 600; color: var(--blue-mid); }
+.password-prompt p { font-size: 12px; color: var(--text-muted); }
+.password-prompt input {
+  width: 240px; height: 38px; border: 1px solid #bbb; border-radius: 4px;
+  padding: 0 12px; font-size: 13px; color: var(--text-main);
+  background: white; outline: none; transition: border-color 0.15s;
+}
+.password-prompt input:focus { border-color: var(--blue-mid); box-shadow: 0 0 0 3px rgba(21,101,192,0.12); }
+
+/* Physician note form (EncounterForm full-screen editing mode). */
+.note-form h2 { font-size: 15px; font-weight: 600; color: var(--blue-mid); margin-bottom: 16px; }
+.note-form textarea {
+  width: 100%; min-height: 80px; border: 1px solid var(--border); border-radius: 4px;
+  padding: 8px 10px; font-size: 12px; font-family: inherit; resize: vertical; outline: none;
+}
+.note-form textarea:focus { border-color: var(--blue-mid); box-shadow: 0 0 0 3px rgba(21,101,192,0.12); }
+.note-form .modal-actions { margin-top: 16px; }
+
+/* Physician note cards (EncounterForm list mode). */
+.note-list { display: flex; flex-direction: column; gap: 12px; }
+.note-card { border: 1px solid var(--border); border-radius: 6px; padding: 12px 14px; background: white; }
+.note-header { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+.note-title { font-size: 13px; font-weight: 600; color: var(--text-main); }
+.note-meta { font-size: 11px; color: var(--text-muted); }
+.note-actions { display: flex; gap: 8px; margin-top: 4px; }
+.note-body { font-size: 12px; line-height: 1.45; color: var(--text-main); }
+
+/* Secondary buttons in note-card action rows. */
+.note-actions .btn-outline, .note-actions .btn-danger-outline {
+  height: 28px; padding: 0 10px; font-size: 11px;
+}
+.btn-danger-outline { background: white; color: var(--red); border: 1px solid var(--red); }
+.btn-danger-outline:hover { background: #ffebee; }
 /* Shared action row used inside Modal children (matches main's .modal-footer). */
 .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
 

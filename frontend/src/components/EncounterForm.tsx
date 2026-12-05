@@ -160,7 +160,7 @@ export function EncounterForm({ patient }: { patient: FullPatient }) {
         <div className="modal-actions">
           <button
             type="button"
-            className="cancel"
+            className="btn btn-outline"
             onClick={() => {
               setShowForm(false);
               setEditingId(null);
@@ -169,7 +169,7 @@ export function EncounterForm({ patient }: { patient: FullPatient }) {
           >
             Cancel
           </button>
-          <button type="submit" disabled={busy}>
+          <button type="submit" className="btn btn-blue" disabled={busy}>
             {busy ? 'Saving…' : 'Save Note'}
           </button>
         </div>
@@ -207,8 +207,8 @@ export function EncounterForm({ patient }: { patient: FullPatient }) {
                   {n.edited_at ? ` (edited ${new Date(n.edited_at).toLocaleString()})` : ''}
                 </div>
                 <div className="note-actions">
-                  <button onClick={() => openEdit(n)}>Edit</button>
-                  <button className="danger" onClick={() => remove(n.id)}>
+                  <button className="btn btn-outline" onClick={() => openEdit(n)}>Edit</button>
+                  <button className="btn btn-danger-outline" onClick={() => remove(n.id)}>
                     Delete
                   </button>
                 </div>

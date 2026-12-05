@@ -42,10 +42,10 @@ export function EhrUploadForm({ onSaved, onClose }: { onSaved: () => void; onClo
       {error && <div className="status-message" style={{ color: 'var(--red)' }}>{error}</div>}
       {ok && <div className="status-message" style={{ color: 'var(--green)' }}>{ok}</div>}
       <div className="modal-actions">
-        <button type="button" className="cancel" onClick={onClose}>
+        <button type="button" className="btn btn-outline" onClick={onClose}>
           Cancel
         </button>
-        <button type="submit" disabled={busy}>
+        <button type="submit" className="btn btn-blue" disabled={busy}>
           {busy ? 'Uploading…' : 'Upload'}
         </button>
       </div>

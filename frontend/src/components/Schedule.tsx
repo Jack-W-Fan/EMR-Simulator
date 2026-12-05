@@ -427,10 +427,10 @@ function AddPatientForm({ onSaved, onClose }: { onSaved: () => void; onClose: ()
       </Field>
       {error && <div className="status-message" style={{ color: 'var(--red)' }}>{error}</div>}
       <div className="modal-actions">
-        <button type="button" className="cancel" onClick={onClose}>
+        <button type="button" className="btn btn-outline" onClick={onClose}>
           Cancel
         </button>
-        <button type="submit" disabled={busy}>
+        <button type="submit" className="btn btn-blue" disabled={busy}>
           {busy ? 'Adding…' : 'Add Patient'}
         </button>
       </div>
@@ -468,10 +468,10 @@ function GenerateCaseForm({ onSaved, onClose }: { onSaved: () => void; onClose: 
       </Field>
       {error && <div className="status-message" style={{ color: 'var(--red)' }}>{error}</div>}
       <div className="modal-actions">
-        <button type="button" className="cancel" onClick={onClose}>
+        <button type="button" className="btn btn-outline" onClick={onClose}>
           Cancel
         </button>
-        <button type="submit" disabled={busy}>
+        <button type="submit" className="btn btn-blue" disabled={busy}>
           {busy ? 'Generating…' : 'Generate Case'}
         </button>
       </div>
@@ -548,15 +548,15 @@ function SetPasswordForm({
       {error && <div className="status-message" style={{ color: 'var(--red)' }}>{error}</div>}
       {ok && <div className="status-message" style={{ color: 'var(--green)' }}>{ok}</div>}
       <div className="modal-actions">
-        <button type="button" className="cancel" onClick={onClose}>
+        <button type="button" className="btn btn-outline" onClick={onClose}>
           Close
         </button>
         {patient.has_password && (
-          <button type="button" onClick={clear} disabled={busy}>
+          <button type="button" className="btn btn-blue" onClick={clear} disabled={busy}>
             Clear Password
           </button>
         )}
-        <button type="button" onClick={save} disabled={busy}>
+        <button type="button" className="btn btn-blue" onClick={save} disabled={busy}>
           {busy ? 'Saving…' : 'Save'}
         </button>
       </div>
