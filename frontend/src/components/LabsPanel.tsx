@@ -3,7 +3,7 @@ import { api } from '../api';
 import { useAuth } from '../hooks/useAuth';
 import { ORDER_CATEGORIES } from '../lib/catalog';
 import type { FullPatient, Order } from '../types';
-import { EmptyState, Field, StatusSelect, type StatusOption } from './ui';
+import { EmptyState, Field, StatusSelect, useAlert, useConfirm, type StatusOption } from './ui';
 
 const LAB_STATUS: StatusOption[] = [
   { value: 'Completed', label: 'Completed', badge: 'complete', dot: 'dot-complete' },
@@ -13,6 +13,8 @@ const LAB_STATUS: StatusOption[] = [
 ];
 
 export function LabsPanel({ patient }: { patient: FullPatient }) {
+  const alerts = useAlert('Error');
+  const conf = useConfirm('Remove Order');
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
   const mr = patient.mr;
@@ -89,12 +91,12 @@ export function LabsPanel({ patient }: { patient: FullPatient }) {
   };
 
   const remove = async (id: number) => {
-    if (!confirm('Remove this order?')) return;
+    if (!(await conf.confirm('Remove this order?'))) return;
     try {
       await api(`/api/patients/${encodeURIComponent(mr)}/orders/${id}`, { method: 'DELETE' });
       setOrders((prev) => prev.filter((o) => o.id !== id));
     } catch (e) {
-      alert(e instanceof Error ? e.message : 'Error removing order');
+      alerts.show(e instanceof Error ? e.message : 'Error removing order');
     }
   };
 
@@ -106,7 +108,7 @@ export function LabsPanel({ patient }: { patient: FullPatient }) {
       });
       setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, status: s } : o)));
     } catch (e) {
-      alert(e instanceof Error ? e.message : 'Error updating status');
+      alerts.show(e instanceof Error ? e.message : 'Error updating status');
     }
   };
 
@@ -202,6 +204,8 @@ export function LabsPanel({ patient }: { patient: FullPatient }) {
           </div>
         </div>
       )}
+      {alerts.modal}
+      {conf.modal}
     </div>
   );
 }

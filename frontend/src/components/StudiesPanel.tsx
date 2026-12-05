@@ -3,7 +3,7 @@ import { api } from '../api';
 import { useAuth } from '../hooks/useAuth';
 import { STUDY_OPTIONS } from '../lib/catalog';
 import type { FullPatient, Study } from '../types';
-import { EmptyState, Field, ImageCell, ImageUploadField, StatusSelect, type StatusOption } from './ui';
+import { EmptyState, Field, ImageCell, ImageUploadField, StatusSelect, useAlert, useConfirm, type StatusOption } from './ui';
 
 const STUDY_STATUS: StatusOption[] = [
   { value: 'Pending', label: 'Pending', badge: 'waiting', dot: 'dot-waiting' },
@@ -13,6 +13,8 @@ const STUDY_STATUS: StatusOption[] = [
 ];
 
 export function StudiesPanel({ patient }: { patient: FullPatient }) {
+  const alerts = useAlert('Error');
+  const conf = useConfirm('Remove Study');
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
   const mr = patient.mr;
@@ -80,12 +82,12 @@ export function StudiesPanel({ patient }: { patient: FullPatient }) {
   };
 
   const remove = async (id: number) => {
-    if (!confirm('Remove this study?')) return;
+    if (!(await conf.confirm('Remove this study?'))) return;
     try {
       await api(`/api/patients/${encodeURIComponent(mr)}/studies/${id}`, { method: 'DELETE' });
       setStudies((prev) => prev.filter((s) => s.id !== id));
     } catch (e) {
-      alert(e instanceof Error ? e.message : 'Error removing study');
+      alerts.show(e instanceof Error ? e.message : 'Error removing study');
     }
   };
 
@@ -97,7 +99,7 @@ export function StudiesPanel({ patient }: { patient: FullPatient }) {
       });
       setStudies((prev) => prev.map((x) => (x.id === id ? { ...x, status: s } : x)));
     } catch (e) {
-      alert(e instanceof Error ? e.message : 'Error updating status');
+      alerts.show(e instanceof Error ? e.message : 'Error updating status');
     }
   };
 
@@ -196,6 +198,8 @@ export function StudiesPanel({ patient }: { patient: FullPatient }) {
           </div>
         </div>
       )}
+      {alerts.modal}
+      {conf.modal}
     </div>
   );
 }

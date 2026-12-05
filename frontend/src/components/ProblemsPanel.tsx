@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { api } from '../api';
 import { PROBLEM_CATEGORIES, problemCategory } from '../lib/catalog';
 import type { FullPatient, Problem } from '../types';
-import { EmptyState, StatusSelect, type StatusOption } from './ui';
+import { EmptyState, StatusSelect, useAlert, useConfirm, usePrompt, type StatusOption } from './ui';
 
 const PROBLEM_STATUS: StatusOption[] = [
   { value: 'active', label: 'Active', badge: 'ready', dot: 'dot-ready' },
@@ -11,6 +11,9 @@ const PROBLEM_STATUS: StatusOption[] = [
 ];
 
 export function ProblemsPanel({ patient }: { patient: FullPatient }) {
+  const alerts = useAlert('Error');
+  const conf = useConfirm('Clear Problems');
+  const prompts = usePrompt('Annotation');
   const mr = patient.mr;
   const [problems, setProblems] = useState<Problem[]>(patient.problems || []);
   const [selected, setSelected] = useState('');
@@ -52,14 +55,14 @@ export function ProblemsPanel({ patient }: { patient: FullPatient }) {
       await api(`/api/patients/${encodeURIComponent(mr)}/problems/${id}`, { method: 'DELETE' });
       setProblems((prev) => prev.filter((p) => p.id !== id));
     } catch (e) {
-      alert(e instanceof Error ? e.message : 'Error removing problem');
+      alerts.show(e instanceof Error ? e.message : 'Error removing problem');
     }
   };
 
   const changeStatus = async (id: number, status: string) => {
     let annotation = '';
     if (status === 'inactive' || status === 'in the past') {
-      annotation = prompt('Enter annotation (when/why this is inactive/in the past):') || '';
+      annotation = (await prompts.prompt('Enter annotation (when/why this is inactive/in the past):')) || '';
     }
     try {
       await api(`/api/patients/${encodeURIComponent(mr)}/problems/${id}/status`, {
@@ -68,17 +71,17 @@ export function ProblemsPanel({ patient }: { patient: FullPatient }) {
       });
       setProblems((prev) => prev.map((p) => (p.id === id ? { ...p, status, annotation } : p)));
     } catch (e) {
-      alert(e instanceof Error ? e.message : 'Error updating status');
+      alerts.show(e instanceof Error ? e.message : 'Error updating status');
     }
   };
 
   const clearAll = async () => {
-    if (!problems.length || !confirm('Clear all problems from this patient?')) return;
+    if (!problems.length || !(await conf.confirm('Clear all problems from this patient?'))) return;
     try {
       await api(`/api/patients/${encodeURIComponent(mr)}/problems`, { method: 'DELETE' });
       setProblems([]);
     } catch (e) {
-      alert(e instanceof Error ? e.message : 'Error clearing problems');
+      alerts.show(e instanceof Error ? e.message : 'Error clearing problems');
     }
   };
 
@@ -154,6 +157,9 @@ export function ProblemsPanel({ patient }: { patient: FullPatient }) {
           Clear All
         </button>
       </div>
+      {alerts.modal}
+      {conf.modal}
+      {prompts.modal}
     </div>
   );
 }

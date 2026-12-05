@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { api } from '../api';
 import type { FullPatient, NursingNote } from '../types';
-import { EmptyState, Field } from './ui';
+import { EmptyState, Field, useAlert, useConfirm } from './ui';
 
 export function NursingPanel({ patient }: { patient: FullPatient }) {
+  const alerts = useAlert('Error Deleting');
+  const conf = useConfirm('Delete Nursing Note');
   const mr = patient.mr;
   const [notes, setNotes] = useState<NursingNote[]>(patient.nursingNotes || []);
   const [nurseName, setNurseName] = useState('');
@@ -64,12 +66,12 @@ export function NursingPanel({ patient }: { patient: FullPatient }) {
   };
 
   const remove = async (id: number) => {
-    if (!confirm('Delete this nursing note?')) return;
+    if (!(await conf.confirm('Delete this nursing note?'))) return;
     try {
       await api(`/api/patients/${encodeURIComponent(mr)}/nursing-notes/${id}`, { method: 'DELETE' });
       setNotes((prev) => prev.filter((n) => n.id !== id));
     } catch (e) {
-      alert(e instanceof Error ? e.message : 'Error deleting note');
+      alerts.show(e instanceof Error ? e.message : 'Error deleting note');
     }
   };
 
@@ -175,6 +177,8 @@ export function NursingPanel({ patient }: { patient: FullPatient }) {
           </button>
         </div>
       </div>
+      {alerts.modal}
+      {conf.modal}
     </div>
   );
 }

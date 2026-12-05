@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { api } from '../api';
 import type { Allergy, FullPatient } from '../types';
-import { EmptyState, Field } from './ui';
+import { EmptyState, Field, useAlert, useConfirm } from './ui';
 
 export function AllergiesPanel({ patient }: { patient: FullPatient }) {
+  const alerts = useAlert('Error Deleting');
+  const conf = useConfirm('Remove Allergy');
   const mr = patient.mr;
   const [allergies, setAllergies] = useState<Allergy[]>(patient.allergies || []);
   const [allergen, setAllergen] = useState('');
@@ -40,12 +42,12 @@ export function AllergiesPanel({ patient }: { patient: FullPatient }) {
   };
 
   const remove = async (id: number) => {
-    if (!confirm('Remove this allergy?')) return;
+    if (!(await conf.confirm('Remove this allergy?'))) return;
     try {
       await api(`/api/patients/${encodeURIComponent(mr)}/allergies/${id}`, { method: 'DELETE' });
       setAllergies((prev) => prev.filter((a) => a.id !== id));
     } catch (e) {
-      alert(e instanceof Error ? e.message : 'Error removing allergy');
+      alerts.show(e instanceof Error ? e.message : 'Error removing allergy');
     }
   };
 
@@ -115,6 +117,8 @@ export function AllergiesPanel({ patient }: { patient: FullPatient }) {
           </div>
         </div>
       </div>
+      {alerts.modal}
+      {conf.modal}
     </div>
   );
 }

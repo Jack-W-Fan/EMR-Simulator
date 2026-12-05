@@ -3,7 +3,7 @@ import { api } from '../api';
 import { useNoteDraft, type NoteDraft } from '../hooks/useNoteDraft';
 import type { FullPatient, PhysicianNote } from '../types';
 import { stripHtml } from '../lib/esc';
-import { Field, Modal } from './ui';
+import { Field, Modal, useAlert, useConfirm } from './ui';
 
 interface FieldDef {
   key: string;
@@ -64,6 +64,8 @@ export function EncounterForm({ patient }: { patient: FullPatient }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [draftNotice, setDraftNotice] = useState(false);
+  const alerts = useAlert('Error Deleting');
+  const conf = useConfirm('Delete Note');
 
   const { draft, setField, clear } = useNoteDraft(mr);
   const fieldDefs = fieldsFor(patient.sex);
@@ -134,17 +136,18 @@ export function EncounterForm({ patient }: { patient: FullPatient }) {
   };
 
   const remove = async (id: number) => {
-    if (!confirm('Delete this note?')) return;
+    if (!(await conf.confirm('Delete this note?'))) return;
     try {
       await api(`/api/patients/${encodeURIComponent(mr)}/physician-notes/${id}`, { method: 'DELETE' });
       setNotes((prev) => prev.filter((n) => n.id !== id));
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Error deleting note');
+      alerts.show(err instanceof Error ? err.message : 'Error deleting note');
     }
   };
 
   if (showForm) {
     return (
+      <>
       <Modal
         open
         title={editingId === null ? 'New Encounter Note' : 'Edit Encounter Note'}
@@ -177,10 +180,14 @@ export function EncounterForm({ patient }: { patient: FullPatient }) {
           </div>
         </form>
       </Modal>
+      {alerts.modal}
+      {conf.modal}
+      </>
     );
   }
 
   return (
+    <>
     <div className="info-card">
       <h2 className="info-card-header">
         <i className="ti ti-notes" /> Physician Note
@@ -225,6 +232,9 @@ export function EncounterForm({ patient }: { patient: FullPatient }) {
       )}
       </div>
     </div>
+    {alerts.modal}
+    {conf.modal}
+    </>
   );
 }
 

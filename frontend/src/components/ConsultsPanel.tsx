@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { api } from '../api';
 import { CONSULT_SPECIALTIES } from '../lib/catalog';
 import type { Consultation, FullPatient } from '../types';
-import { EmptyState, Field, StatusSelect, type StatusOption } from './ui';
+import { EmptyState, Field, StatusSelect, useAlert, useConfirm, type StatusOption } from './ui';
 
 const CONSULT_STATUS: StatusOption[] = [
   { value: 'Pending', label: 'Pending', badge: 'waiting', dot: 'dot-waiting' },
@@ -12,6 +12,8 @@ const CONSULT_STATUS: StatusOption[] = [
 ];
 
 export function ConsultsPanel({ patient }: { patient: FullPatient }) {
+  const alerts = useAlert('Error');
+  const conf = useConfirm('Remove Consultation');
   const mr = patient.mr;
   const [consults, setConsults] = useState<Consultation[]>(patient.consultations || []);
   const [specialty, setSpecialty] = useState('');
@@ -64,12 +66,12 @@ export function ConsultsPanel({ patient }: { patient: FullPatient }) {
   };
 
   const remove = async (id: number) => {
-    if (!confirm('Remove this consultation?')) return;
+    if (!(await conf.confirm('Remove this consultation?'))) return;
     try {
       await api(`/api/patients/${encodeURIComponent(mr)}/consultations/${id}`, { method: 'DELETE' });
       setConsults((prev) => prev.filter((c) => c.id !== id));
     } catch (e) {
-      alert(e instanceof Error ? e.message : 'Error removing consultation');
+      alerts.show(e instanceof Error ? e.message : 'Error removing consultation');
     }
   };
 
@@ -81,7 +83,7 @@ export function ConsultsPanel({ patient }: { patient: FullPatient }) {
       });
       setConsults((prev) => prev.map((c) => (c.id === id ? { ...c, status: s } : c)));
     } catch (e) {
-      alert(e instanceof Error ? e.message : 'Error updating status');
+      alerts.show(e instanceof Error ? e.message : 'Error updating status');
     }
   };
 
@@ -165,6 +167,8 @@ export function ConsultsPanel({ patient }: { patient: FullPatient }) {
           </div>
         </div>
       </div>
+      {alerts.modal}
+      {conf.modal}
     </div>
   );
 }

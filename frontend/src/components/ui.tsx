@@ -44,6 +44,123 @@ export function Modal({
   );
 }
 
+// ── Dialog primitives ──────────────────────────────────────────────────────
+// One mechanism for every in-app message: AlertModal (notice + OK),
+// ConfirmModal (Cancel + OK; ×/Escape/overlay resolve false). The hooks own
+// the state and hand back the modal JSX + an imperative opener, so the app
+// uses zero native window.alert/confirm/prompt popups.
+
+export function AlertModal({ title, message, onClose }: { title: string; message: string; onClose: () => void }) {
+  return (
+    <Modal open title={title} onClose={onClose}>
+      <p className="dialog-message">{message}</p>
+      <div className="modal-actions">
+        <button className="btn btn-blue" onClick={onClose} autoFocus>OK</button>
+      </div>
+    </Modal>
+  );
+}
+
+export function ConfirmModal({
+  title,
+  message,
+  onClose,
+  okLabel = 'OK',
+  cancelLabel = 'Cancel',
+}: {
+  title: string;
+  message: string;
+  onClose: (ok: boolean) => void;
+  okLabel?: string;
+  cancelLabel?: string;
+}) {
+  return (
+    <Modal open title={title} onClose={() => onClose(false)}>
+      <p className="dialog-message">{message}</p>
+      <div className="modal-actions">
+        <button className="btn btn-outline" onClick={() => onClose(false)}>{cancelLabel}</button>
+        <button className="btn btn-blue" onClick={() => onClose(true)} autoFocus>{okLabel}</button>
+      </div>
+    </Modal>
+  );
+}
+
+/** Notice dialog: const { show, modal } = useAlert(); show('msg'); render {modal}. */
+export function useAlert(title = 'Notice') {
+  const [message, setMessage] = useState<string | null>(null);
+  const modal = message !== null ? (
+    <AlertModal title={title} message={message} onClose={() => setMessage(null)} />
+  ) : null;
+  return { show: setMessage, modal };
+}
+
+/** Promise-based confirm(): const { confirm, modal } = useConfirm();
+ *  if (await confirm('Sure?')) ... Cancel/×/Escape resolve false. */
+export function useConfirm(title = 'Please confirm') {
+  const [pending, setPending] = useState<{ message: string; resolve: (v: boolean) => void } | null>(null);
+  const confirm = (message: string) =>
+    new Promise<boolean>((resolve) => setPending({ message, resolve }));
+  const close = (ok: boolean) => {
+    pending?.resolve(ok);
+    setPending(null);
+  };
+  const modal = pending ? <ConfirmModal title={title} message={pending.message} onClose={close} /> : null;
+  return { confirm, modal };
+}
+
+/** Promise-based prompt(): resolves the typed text on OK/Enter, null on Cancel/×/Escape. */
+export function usePrompt(title = 'Input') {
+  const [pending, setPending] = useState<{ message: string; initial: string; resolve: (v: string | null) => void } | null>(null);
+  const prompt = (message: string, initial = '') =>
+    new Promise<string | null>((resolve) => setPending({ message, initial, resolve }));
+  const close = (value: string | null) => {
+    pending?.resolve(value);
+    setPending(null);
+  };
+  const modal = pending ? (
+    <PromptDialog
+      title={title}
+      message={pending.message}
+      initial={pending.initial}
+      close={close}
+    />
+  ) : null;
+  return { prompt, modal };
+}
+
+function PromptDialog({
+  title,
+  message,
+  initial,
+  close,
+}: {
+  title: string;
+  message: string;
+  initial: string;
+  close: (value: string | null) => void;
+}) {
+  const [value, setValue] = useState(initial);
+  return (
+    <Modal open title={title} onClose={() => close(null)}>
+      <p className="dialog-message">{message}</p>
+      <input
+        className="dialog-input"
+        type="text"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        autoFocus
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') close(value);
+        }}
+      />
+      <div className="modal-actions">
+        <button className="btn btn-outline" onClick={() => close(null)}>Cancel</button>
+        <button className="btn btn-blue" onClick={() => close(value)}>OK</button>
+      </div>
+    </Modal>
+  );
+}
+
 export function EmptyState({ icon, text }: { icon: string; text: string }) {
   return (
     <div className="empty-state">

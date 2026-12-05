@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { api } from '../api';
 import { useAuth } from '../hooks/useAuth';
 import type { FullPatient, Imaging } from '../types';
-import { EmptyState, Field, ImageCell, ImageUploadField } from './ui';
+import { EmptyState, Field, ImageCell, ImageUploadField, useAlert, useConfirm } from './ui';
 
 export function ImagingPanel({ patient }: { patient: FullPatient }) {
+  const alerts = useAlert('Error Deleting');
+  const conf = useConfirm('Delete Image');
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
   const mr = patient.mr;
@@ -42,12 +44,12 @@ export function ImagingPanel({ patient }: { patient: FullPatient }) {
   };
 
   const remove = async (id: number) => {
-    if (!confirm('Delete this image?')) return;
+    if (!(await conf.confirm('Delete this image?'))) return;
     try {
       await api(`/api/patients/${encodeURIComponent(mr)}/imaging/${id}`, { method: 'DELETE' });
       setImaging((prev) => prev.filter((i) => i.id !== id));
     } catch (e) {
-      alert(e instanceof Error ? e.message : 'Error deleting image');
+      alerts.show(e instanceof Error ? e.message : 'Error deleting image');
     }
   };
 
@@ -111,6 +113,8 @@ export function ImagingPanel({ patient }: { patient: FullPatient }) {
           </div>
         </div>
       )}
+      {alerts.modal}
+      {conf.modal}
     </div>
   );
 }

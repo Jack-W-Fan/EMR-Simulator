@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { api } from '../api';
 import type { FullPatient, Medication } from '../types';
-import { EmptyState, Field } from './ui';
+import { EmptyState, Field, useAlert, useConfirm } from './ui';
 
 function medTypeBadge(type: string) {
   switch (type) {
@@ -17,6 +17,8 @@ function medTypeBadge(type: string) {
 }
 
 export function MedsPanel({ patient }: { patient: FullPatient }) {
+  const alerts = useAlert('Error Deleting');
+  const conf = useConfirm('Remove Medication');
   const mr = patient.mr;
   const [meds, setMeds] = useState<Medication[]>(patient.medications || []);
   const [name, setName] = useState('');
@@ -71,12 +73,12 @@ export function MedsPanel({ patient }: { patient: FullPatient }) {
   };
 
   const remove = async (id: number) => {
-    if (!confirm('Remove this medication?')) return;
+    if (!(await conf.confirm('Remove this medication?'))) return;
     try {
       await api(`/api/patients/${encodeURIComponent(mr)}/medications/${id}`, { method: 'DELETE' });
       setMeds((prev) => prev.filter((m) => m.id !== id));
     } catch (e) {
-      alert(e instanceof Error ? e.message : 'Error removing medication');
+      alerts.show(e instanceof Error ? e.message : 'Error removing medication');
     }
   };
 
@@ -169,6 +171,8 @@ export function MedsPanel({ patient }: { patient: FullPatient }) {
           </div>
         </div>
       </div>
+      {alerts.modal}
+      {conf.modal}
     </div>
   );
 }

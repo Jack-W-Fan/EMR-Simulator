@@ -4,7 +4,7 @@ import { useAuth } from '../hooks/useAuth';
 import { usePatient } from '../hooks/usePatient';
 import type { FullPatient } from '../types';
 import { generateAddendumDocx, generateReportDocx } from '../lib/report';
-import { Modal, statusStyle } from './ui';
+import { Modal, statusStyle, useAlert, useConfirm, usePrompt } from './ui';
 import { EncounterForm } from './EncounterForm';
 import { NursingPanel } from './NursingPanel';
 import { MedsPanel } from './MedsPanel';
@@ -49,6 +49,10 @@ export function PatientChart({ mr, onBack }: { mr: string; onBack: () => void })
   const [addendumOpen, setAddendumOpen] = useState(false);
   const [addendumText, setAddendumText] = useState('');
   const picInputRef = useRef<HTMLInputElement>(null);
+  // Dialog primitives — replace native alert/confirm/prompt popups.
+  const alerts = useAlert();
+  const conf = useConfirm();
+  const prompts = usePrompt('Change Status');
 
   const patient = loaded;
   const effStatus = status ?? patient?.status ?? null;
@@ -78,10 +82,10 @@ export function PatientChart({ mr, onBack }: { mr: string; onBack: () => void })
     if (!patient) return;
     const isAdmin = user?.role === 'admin';
     if (!isAdmin && !patient.is_generated) {
-      alert('Cannot delete seed/demo patients. Only AI-generated cases can be deleted by non-admin users.');
+      alerts.show('Cannot delete seed/demo patients. Only AI-generated cases can be deleted by non-admin users.');
       return;
     }
-    if (!confirm(`Are you sure you want to delete ${patient.name || 'this patient'}?`)) return;
+    if (!(await conf.confirm(`Are you sure you want to delete ${patient.name || 'this patient'}?`))) return;
     try {
       const path = isAdmin
         ? `/api/patients/${encodeURIComponent(mr)}`
@@ -89,7 +93,7 @@ export function PatientChart({ mr, onBack }: { mr: string; onBack: () => void })
       await api(path, { method: 'DELETE' });
       onBack();
     } catch (e) {
-      alert(e instanceof Error ? e.message : 'Error deleting patient');
+      alerts.show(e instanceof Error ? e.message : 'Error deleting patient');
     }
   };
 
@@ -141,19 +145,19 @@ export function PatientChart({ mr, onBack }: { mr: string; onBack: () => void })
   if (!patient) return null;
 
   const handleGenerateReport = async () => {
-    const confirmed = confirm('Generate the physician note report as a DOCX file?');
+    const confirmed = await conf.confirm('Generate the physician note report as a DOCX file?');
     if (!confirmed) return;
     try {
       await generateReportDocx(patient, signedBy);
       setAddendumEnabled(true);
     } catch (e) {
-      alert('Error generating report: ' + (e instanceof Error ? e.message : e));
+      alerts.show('Error generating report: ' + (e instanceof Error ? e.message : e));
     }
   };
 
   const openAddendum = () => {
     if (!addendumEnabled) {
-      alert('Please generate the report first before adding an addendum.');
+      alerts.show('Please generate the report first before adding an addendum.');
       return;
     }
     setAddendumText('');
@@ -163,14 +167,14 @@ export function PatientChart({ mr, onBack }: { mr: string; onBack: () => void })
   const submitAddendum = async () => {
     const text = addendumText.trim();
     if (!text) {
-      alert('Please enter addendum text.');
+      alerts.show('Please enter addendum text.');
       return;
     }
     setAddendumOpen(false);
     try {
       await generateAddendumDocx(patient, text, signedBy);
     } catch (e) {
-      alert('Error generating addendum: ' + (e instanceof Error ? e.message : e));
+      alerts.show('Error generating addendum: ' + (e instanceof Error ? e.message : e));
     }
   };
 
@@ -185,7 +189,7 @@ export function PatientChart({ mr, onBack }: { mr: string; onBack: () => void })
         });
         await refresh();
       } catch (e) {
-        alert('Error uploading profile picture: ' + (e instanceof Error ? e.message : e));
+        alerts.show('Error uploading profile picture: ' + (e instanceof Error ? e.message : e));
       }
     };
     reader.readAsDataURL(file);
@@ -346,8 +350,8 @@ export function PatientChart({ mr, onBack }: { mr: string; onBack: () => void })
                         <span
                           className={`badge ${statusStyle(effStatus).badge}`}
                           style={{ cursor: 'pointer' }}
-                          onClick={() => {
-                            const next = prompt('New status (waiting/ready/complete/cancelled):', effStatus || '');
+                          onClick={async () => {
+                            const next = await prompts.prompt('New status (waiting/ready/complete/cancelled):', effStatus || '');
                             if (next) changeStatus(next);
                           }}
                         >
@@ -415,6 +419,9 @@ export function PatientChart({ mr, onBack }: { mr: string; onBack: () => void })
       </Modal>
 
       <Interview mr={mr} open={interviewOpen} onClose={() => setInterviewOpen(false)} />
+      {alerts.modal}
+      {conf.modal}
+      {prompts.modal}
     </div>
   );
 }
@@ -428,6 +435,7 @@ function PatientEditForm({ patient, mr, onSaved }: { patient: FullPatient; mr: s
   const [phone, setPhone] = useState(patient.phone || '');
   const [ins, setIns] = useState(patient.ins || '');
   const [busy, setBusy] = useState(false);
+  const alerts = useAlert('Error Saving');
 
   const save = async () => {
     setBusy(true);
@@ -445,7 +453,7 @@ function PatientEditForm({ patient, mr, onSaved }: { patient: FullPatient; mr: s
       });
       onSaved();
     } catch (e) {
-      alert('Error saving: ' + (e instanceof Error ? e.message : e));
+      alerts.show('Error saving: ' + (e instanceof Error ? e.message : e));
     } finally {
       setBusy(false);
     }
@@ -470,6 +478,7 @@ function PatientEditForm({ patient, mr, onSaved }: { patient: FullPatient; mr: s
         <button className="btn btn-outline" onClick={onSaved}>Cancel</button>
         <button className="btn btn-blue" disabled={busy} onClick={save}><i className="ti ti-check" /> Save</button>
       </div>
+      {alerts.modal}
     </div>
   );
 }
@@ -488,6 +497,7 @@ function EncounterEditForm({ patient, mr, onSaved }: { patient: FullPatient; mr:
   const [wt, setWt] = useState(patient.wt || '');
   const [bmi, setBmi] = useState(patient.bmi || '');
   const [busy, setBusy] = useState(false);
+  const alerts = useAlert('Error Saving');
 
   const save = async () => {
     setBusy(true);
@@ -498,7 +508,7 @@ function EncounterEditForm({ patient, mr, onSaved }: { patient: FullPatient; mr:
       });
       onSaved();
     } catch (e) {
-      alert('Error saving: ' + (e instanceof Error ? e.message : e));
+      alerts.show('Error saving: ' + (e instanceof Error ? e.message : e));
     } finally {
       setBusy(false);
     }
@@ -521,6 +531,7 @@ function EncounterEditForm({ patient, mr, onSaved }: { patient: FullPatient; mr:
         <button className="btn btn-outline" onClick={onSaved}>Cancel</button>
         <button className="btn btn-blue" disabled={busy} onClick={save}><i className="ti ti-check" /> Save</button>
       </div>
+      {alerts.modal}
     </div>
   );
 }
