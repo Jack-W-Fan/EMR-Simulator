@@ -167,7 +167,7 @@ export function OrdersPanel({ patient }: { patient: FullPatient }) {
                       </span>
                     </td>
                     <td>{o.category || '—'}</td>
-                    <td style={{ fontWeight: 600 }}>{o.name}</td>
+                    <td className="row-primary">{o.name}</td>
                     <td>{o.priority || '—'}</td>
                     <td>
                       <StatusSelect value={o.status} options={ORDER_STATUS} onChange={(s) => changeStatus(o.id, s)} />

@@ -130,7 +130,7 @@ export function ProblemsPanel({ patient }: { patient: FullPatient }) {
             <tbody>
               {problems.map((p) => (
                 <tr key={p.id}>
-                  <td style={{ fontWeight: 600 }}>{p.name}</td>
+                  <td className="row-primary">{p.name}</td>
                   <td>{p.category || '—'}</td>
                   <td>
                     <StatusSelect value={p.status} options={PROBLEM_STATUS} onChange={(s) => changeStatus(p.id, s)} />

@@ -69,7 +69,7 @@ export function AllergiesPanel({ patient }: { patient: FullPatient }) {
             <tbody>
               {allergies.map((a) => (
                 <tr key={a.id}>
-                  <td style={{ fontWeight: 600 }}>{a.allergen}</td>
+                  <td className="row-primary">{a.allergen}</td>
                   <td>{a.type ? a.type.charAt(0).toUpperCase() + a.type.slice(1) : '—'}</td>
                   <td>{a.reaction || '—'}</td>
                   <td>{a.first_encounter || '—'}</td>

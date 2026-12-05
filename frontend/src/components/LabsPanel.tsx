@@ -131,7 +131,7 @@ export function LabsPanel({ patient }: { patient: FullPatient }) {
             <tbody>
               {labs.map((l) => (
                 <tr key={l.id}>
-                  <td style={{ fontWeight: 600 }}>{l.name}</td>
+                  <td className="row-primary">{l.name}</td>
                   <td>{l.category || '—'}</td>
                   <td>{l.result || '—'}</td>
                   <td>

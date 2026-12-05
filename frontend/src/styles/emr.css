@@ -303,14 +303,17 @@
 .sec-tab.active { background: rgba(255,255,255,0.2); color: white; }
 
 .med-table { width: 100%; border-collapse: collapse; }
+/* thead unified on --blue-mid: matches schedule thead + info-card headers. */
 .med-table th {
-  background: var(--blue-dark); color: white;
+  background: var(--blue-mid); color: white;
   font-size: 11px; font-weight: 600; padding: 10px 12px; text-align: left;
   text-transform: uppercase; letter-spacing: 0.4px;
 }
 .med-table td { padding: 8px 12px; font-size: 12px; border-bottom: 1px solid #f0f0f0; }
 .med-table tr:last-child td { border-bottom: none; }
 .med-table tr:hover td { background: var(--blue-pale); }
+/* First data column emphasis (one convention, was inline fontWeight:600 in 8 panels). */
+.row-primary { font-weight: 600; }
 
 .lab-form .field { margin-bottom: 12px; }
 .lab-form label { display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.4px; }
@@ -375,6 +378,15 @@
 .modal-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
 /* Shared action row used inside Modal children (matches main's .modal-footer). */
 .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+
+/* Shared status dropdown (StatusSelect + schedule row menus — one class). */
+.dropdown {
+  position: absolute; top: 100%; left: 0; z-index: 1000; margin-top: 2px;
+  background: white; border: 1px solid var(--border); border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15); min-width: 150px;
+}
+.dropdown-item { padding: 8px 12px; cursor: pointer; font-size: 12px; }
+.dropdown-item.active { font-weight: 700; }
 
 /* Full-screen status placeholders (route loading, not-found, patient loading). */
 .screen-loading {

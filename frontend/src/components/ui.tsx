@@ -231,24 +231,11 @@ export function StatusSelect({
       {open && (
         <>
           <div style={{ position: 'fixed', inset: 0, zIndex: 999 }} onClick={() => setOpen(false)} />
-          <div
-            style={{
-              position: 'absolute',
-              top: '100%',
-              left: 0,
-              zIndex: 1000,
-              background: 'white',
-              border: '1px solid #ccc',
-              borderRadius: 6,
-              boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
-              minWidth: 150,
-              marginTop: 2,
-            }}
-          >
+          <div className="dropdown">
             {options.map((o) => (
               <div
                 key={o.value}
-                style={{ padding: '8px 12px', cursor: 'pointer', fontWeight: o.value === value ? 700 : 400 }}
+                className={`dropdown-item${o.value === value ? ' active' : ''}`}
                 onClick={() => {
                   setOpen(false);
                   onChange(o.value);

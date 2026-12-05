@@ -111,7 +111,7 @@ export function MedsPanel({ patient }: { patient: FullPatient }) {
                         {b.label}
                       </span>
                     </td>
-                    <td style={{ fontWeight: 600 }}>{m.name}</td>
+                    <td className="row-primary">{m.name}</td>
                     <td>{m.dose || '—'}</td>
                     <td>{m.freq || '—'}</td>
                     <td>{m.route || '—'}</td>

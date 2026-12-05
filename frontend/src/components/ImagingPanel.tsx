@@ -70,7 +70,7 @@ export function ImagingPanel({ patient }: { patient: FullPatient }) {
             <tbody>
               {imaging.map((img) => (
                 <tr key={img.id}>
-                  <td style={{ fontWeight: 600 }}>{img.label}</td>
+                  <td className="row-primary">{img.label}</td>
                   <td>{img.annotations || '—'}</td>
                   <td>
                     <ImageCell value={img.image_data} />

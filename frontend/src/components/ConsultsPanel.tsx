@@ -106,7 +106,7 @@ export function ConsultsPanel({ patient }: { patient: FullPatient }) {
             <tbody>
               {consults.map((c) => (
                 <tr key={c.id}>
-                  <td style={{ fontWeight: 600 }}>{c.specialty}</td>
+                  <td className="row-primary">{c.specialty}</td>
                   <td>{c.requested_date || '—'}</td>
                   <td>{c.consultant || '—'}</td>
                   <td>{c.summary || '—'}</td>

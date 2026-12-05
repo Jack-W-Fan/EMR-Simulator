@@ -2,10 +2,15 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import { api, ApiError } from '../api';
 import { useAuth } from '../hooks/useAuth';
 import type { AccessMap, Patient } from '../types';
-import { Modal, StatusBadge, statusStyle, Field } from './ui';
+import { Modal, StatusBadge, statusStyle, Field, StatusSelect } from './ui';
 import { EhrUploadForm } from './EhrUpload';
 
-const STATUSES = ['waiting', 'ready', 'complete', 'cancelled'] as const;
+const STATUS_OPTIONS = [
+  { value: 'waiting', label: 'Waiting', badge: 'waiting', dot: 'dot-waiting' },
+  { value: 'ready', label: 'Ready', badge: 'ready', dot: 'dot-ready' },
+  { value: 'complete', label: 'Complete', badge: 'complete', dot: 'dot-complete' },
+  { value: 'cancelled', label: 'Cancelled', badge: 'cancelled', dot: 'dot-cancelled' },
+];
 
 export function Schedule({ onSelect }: { onSelect: (mr: string) => void }) {
   const { user } = useAuth();
@@ -17,7 +22,6 @@ export function Schedule({ onSelect }: { onSelect: (mr: string) => void }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [loadError, setLoadError] = useState('');
-  const [menuFor, setMenuFor] = useState<string | null>(null);
 
   const [showAdd, setShowAdd] = useState(false);
   const [showGen, setShowGen] = useState(false);
@@ -72,7 +76,6 @@ export function Schedule({ onSelect }: { onSelect: (mr: string) => void }) {
   );
 
   const updateStatus = async (mr: string, status: string) => {
-    setMenuFor(null);
     try {
       await api(`/api/patients/${encodeURIComponent(mr)}/status`, {
         method: 'PUT',
@@ -210,7 +213,7 @@ export function Schedule({ onSelect }: { onSelect: (mr: string) => void }) {
                     onClick={() => onSelect(p.mr)} // audit #1: pass the patient, not an index
                     onDoubleClick={() => onSelect(p.mr)}
                   >
-                    <td style={{ fontWeight: 600 }}>{p.name}</td>
+                    <td className="row-primary">{p.name}</td>
                     <td style={isLocked ? { color: 'var(--text-muted)', fontStyle: 'italic' } : undefined}>
                       {isLocked ? '••••••' : (p.dob || '—')}
                     </td>
@@ -225,24 +228,11 @@ export function Schedule({ onSelect }: { onSelect: (mr: string) => void }) {
                     <td>{p.appt || '—'}</td>
                     <td>{p.sched || '—'}</td>
                     <td>
-                      <span
-                        className={`badge ${statusStyle(p.status).badge}`}
-                        style={{ cursor: 'pointer' }}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setMenuFor(menuFor === p.mr ? null : p.mr);
-                        }}
-                      >
-                        <span className={`badge-dot ${statusStyle(p.status).dot}`} />
-                        {statusStyle(p.status).label}
-                      </span>
-                      {menuFor === p.mr && (
-                        <StatusMenu
-                          current={p.status}
-                          onPick={(s) => updateStatus(p.mr, s)}
-                          onClose={() => setMenuFor(null)}
-                        />
-                      )}
+                      <StatusSelect
+                        value={p.status}
+                        options={STATUS_OPTIONS}
+                        onChange={(s) => updateStatus(p.mr, s)}
+                      />
                     </td>
                     <td style={{ textAlign: 'center' }}>
                       <button
@@ -326,49 +316,6 @@ export function Schedule({ onSelect }: { onSelect: (mr: string) => void }) {
   );
 }
 
-function StatusMenu({
-  current,
-  onPick,
-  onClose,
-}: {
-  current: string | null;
-  onPick: (s: string) => void;
-  onClose: () => void;
-}) {
-  return (
-    <>
-      <div style={{ position: 'fixed', inset: 0, zIndex: 999 }} onClick={onClose} />
-      <div
-        className="status-dropdown"
-        style={{
-          position: 'absolute',
-          top: '100%',
-          left: 0,
-          zIndex: 1000,
-          background: 'white',
-          border: '1px solid #ccc',
-          borderRadius: 6,
-          boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
-          minWidth: 120,
-        }}
-      >
-        {STATUSES.map((s) => (
-          <div
-            key={s}
-            style={{
-              padding: '8px 12px',
-              cursor: 'pointer',
-              fontWeight: s === current ? 700 : 400,
-            }}
-            onClick={() => onPick(s)}
-          >
-            {statusStyle(s).label}
-          </div>
-        ))}
-      </div>
-    </>
-  );
-}
 
 function AddPatientForm({ onSaved, onClose }: { onSaved: () => void; onClose: () => void }) {
   const [name, setName] = useState('');
