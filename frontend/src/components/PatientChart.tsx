@@ -231,7 +231,9 @@ export function PatientChart({ mr, onBack }: { mr: string; onBack: () => void })
         <button
           className="btn-tab"
           onClick={openAddendum}
-          style={addendumEnabled ? undefined : { opacity: 0.4, pointerEvents: 'none' }}
+          aria-disabled={!addendumEnabled}
+          title={addendumEnabled ? undefined : 'Generate the report first before adding an addendum'}
+          style={addendumEnabled ? undefined : { opacity: 0.4 }}
         >
           <i className="ti ti-file-plus" /> Add Addendum
         </button>
