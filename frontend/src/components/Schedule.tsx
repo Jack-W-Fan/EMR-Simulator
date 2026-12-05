@@ -101,8 +101,10 @@ export function Schedule({ onSelect }: { onSelect: (mr: string) => void }) {
           <div className="page-title">Daily Schedule</div>
           <div className="page-sub">{dateLabel}</div>
         </div>
-        <div className="page-sub" style={{ textAlign: 'right' }}>
-          {user?.displayName || user?.email || 'EMR Simulator'} &middot; {stats.total} patients
+        <div className="page-sub header-meta" style={{ textAlign: 'right' }}>
+          <span>{user?.displayName || user?.email || 'EMR Simulator'}</span>
+          <span aria-hidden="true">&middot;</span>
+          <span>{stats.total} patients</span>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
           <button className="btn btn-outline" onClick={() => { setQuery(''); void load(); }}>
