@@ -159,14 +159,14 @@
 }
 .emr-page table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .emr-page thead { background: var(--blue-mid); }
-thead th {
+.emr-page thead th {
   color: white; font-size: 11px; font-weight: 600;
   padding: 10px 10px; text-align: left;
   border-right: 1px solid rgba(255,255,255,0.15);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   text-transform: uppercase; letter-spacing: 0.3px;
 }
-thead th:last-child { border-right: none; }
+.emr-page thead th:last-child { border-right: none; }
 .emr-page tbody tr { border-bottom: 1px solid #f0f0f0; cursor: pointer; transition: background 0.1s; }
 .emr-page tbody tr:last-child { border-bottom: none; }
 .emr-page tbody tr:hover { background: var(--blue-pale); }
@@ -337,7 +337,7 @@ thead th:last-child { border-right: none; }
   .patient-layout { flex-direction: column; }
 }
 
-trix-editor { min-height: 80px; font-family: inherit; font-size: 12px; }
+.emr-page trix-editor { min-height: 80px; font-family: inherit; font-size: 12px; }
 .trix-toolbar { border: 1px solid var(--border); border-radius: 4px 4px 0 0; background: #f9f9f9; }
 .trix-content { border: 1px solid var(--border); border-top: none; border-radius: 0 0 4px 4px; }
 .trix-content ul, .trix-content ol { padding-left: 20px; margin: 4px 0; }
