@@ -670,6 +670,11 @@ footer {
 }
 
 .video-card {
+  /* Flex column so the placeholder can stretch to fill the card: the grid
+     row height comes from the tallest card's natural content and every
+     placeholder matches it — no dead space in the shorter cards. */
+  display: flex;
+  flex-direction: column;
   background: #ffffff;
   border: 1px solid var(--border);
   border-radius: 16px;
@@ -681,10 +686,17 @@ footer {
   color: var(--cnu-blue);
   font-size: 1.25rem;
   margin-bottom: 14px;
+  /* Fixed two-line title band (h1/h2/h3 line-height is 1.2) so all three
+     placeholders start at the same y regardless of how the title wraps. */
+  display: flex;
+  align-items: center;
+  min-height: 2.4em;
 }
 
 .video-placeholder {
-  aspect-ratio: 16 / 9;
+  /* Stretches with the card instead of a fixed 16:9 box (which scaled with
+     card width and left the shorter cards' placeholders misaligned). */
+  flex: 1;
   background: linear-gradient(135deg, #eaf4fb, #ffffff);
   border: 2px dashed #9fc3df;
   border-radius: 12px;
@@ -699,6 +711,12 @@ footer {
 @media (max-width: 900px) {
   .video-gallery {
     grid-template-columns: 1fr;
+  }
+
+  /* Single-column cards are content-height, so flex:1 alone would collapse
+     the placeholder to its text height — keep the 16:9 box here. */
+  .video-placeholder {
+    aspect-ratio: 16 / 9;
   }
 }
 
