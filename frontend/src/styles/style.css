@@ -466,13 +466,13 @@ footer {
 .program-card.unlocked {
   text-decoration: none;
   background: #ffffff;
-  border-left: 5px solid #1B69A1;
+  border-left: 5px solid var(--cnu-blue);
   opacity: 1;
   cursor: pointer;
 }
 
 .program-card.unlocked .lock-icon {
-  color: #1B69A1;
+  color: var(--cnu-blue);
   font-weight: 700;
 }
 
@@ -533,7 +533,7 @@ footer {
 }
 
 .wellness-header h1 {
-  color: #1B69A1;
+  color: var(--cnu-blue);
   font-size: 42px;
   margin: 12px 0 6px;
 }
@@ -546,14 +546,14 @@ footer {
 
 .video-card {
   background: #ffffff;
-  border: 1px solid #d7e4ef;
+  border: 1px solid var(--border);
   border-radius: 16px;
   padding: 18px;
   box-shadow: 0 8px 24px rgba(27, 105, 161, 0.08);
 }
 
 .video-card h2 {
-  color: #1B69A1;
+  color: var(--cnu-blue);
   font-size: 20px;
   margin-bottom: 14px;
 }

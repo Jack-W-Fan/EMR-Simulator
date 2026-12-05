@@ -165,7 +165,7 @@ export function NursingPanel({ patient }: { patient: FullPatient }) {
             placeholder="Nursing observations, interventions, and patient response..."
           />
         </Field>
-        {error && <div className="status-message" style={{ color: 'var(--red)' }}>{error}</div>}
+        {error && <div className="status-message" style={{ color: 'var(--red-text)' }}>{error}</div>}
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 8 }}>
           <button className="btn btn-outline" onClick={clearForm}>
             Clear

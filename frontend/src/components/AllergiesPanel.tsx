@@ -107,7 +107,7 @@ export function AllergiesPanel({ patient }: { patient: FullPatient }) {
               <input value={firstEncounter} onChange={(e) => setFirstEncounter(e.target.value)} placeholder="e.g. 2020" />
             </Field>
           </div>
-          {error && <div className="status-message" style={{ color: 'var(--red)' }}>{error}</div>}
+          {error && <div className="status-message" style={{ color: 'var(--red-text)' }}>{error}</div>}
           <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 8 }}>
             <button className="btn btn-green" onClick={add} disabled={busy}>
               <i className="ti ti-plus" /> Add Allergy

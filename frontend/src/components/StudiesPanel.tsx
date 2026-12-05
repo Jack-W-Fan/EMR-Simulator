@@ -187,7 +187,7 @@ export function StudiesPanel({ patient }: { patient: FullPatient }) {
             <Field label="Upload Image (EKG, X-Ray, etc.)">
               <ImageUploadField value={imageData} onChange={setImageData} />
             </Field>
-            {error && <div className="status-message" style={{ color: 'var(--red)' }}>{error}</div>}
+            {error && <div className="status-message" style={{ color: 'var(--red-text)' }}>{error}</div>}
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 8 }}>
               <button className="btn btn-green" onClick={add} disabled={busy}>
                 <i className="ti ti-plus" /> Add Study

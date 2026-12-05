@@ -126,12 +126,12 @@ export function Schedule({ onSelect }: { onSelect: (mr: string) => void }) {
           .emr-page carrying 16px 20px padding). */}
       <div className="content">
       {loadError && patients.length === 0 && (
-        <div className="status-message" style={{ color: 'var(--red)' }} role="status">
+        <div className="status-message" style={{ color: 'var(--red-text)' }} role="status">
           {loadError}
         </div>
       )}
       {error && patients.length > 0 && (
-        <div className="status-message" style={{ color: 'var(--red)' }} role="status">
+        <div className="status-message" style={{ color: 'var(--red-text)' }} role="status">
           {error}
         </div>
       )}
@@ -146,7 +146,7 @@ export function Schedule({ onSelect }: { onSelect: (mr: string) => void }) {
           <div className="lbl">Ready</div>
         </div>
         <div className="stat-card">
-          <div className="num" style={{ color: 'var(--orange)' }}>{stats.waiting}</div>
+          <div className="num" style={{ color: 'var(--orange-text)' }}>{stats.waiting}</div>
           <div className="lbl">Waiting</div>
         </div>
         <div className="stat-card">
@@ -154,7 +154,7 @@ export function Schedule({ onSelect }: { onSelect: (mr: string) => void }) {
           <div className="lbl">Complete</div>
         </div>
         <div className="stat-card">
-          <div className="num" style={{ color: 'var(--red)' }}>{stats.cancelled}</div>
+          <div className="num" style={{ color: 'var(--red-text)' }}>{stats.cancelled}</div>
           <div className="lbl">Cancelled</div>
         </div>
       </div>
@@ -189,13 +189,13 @@ export function Schedule({ onSelect }: { onSelect: (mr: string) => void }) {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={colCount} style={{ textAlign: 'center', color: '#999', padding: 30 }}>
+                <td colSpan={colCount} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: 30 }}>
                   Loading…
                 </td>
               </tr>
             ) : filtered.length === 0 ? (
               <tr>
-                <td colSpan={colCount} style={{ textAlign: 'center', color: '#999', padding: 30 }}>
+                <td colSpan={colCount} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: 30 }}>
                   No patients found.
                 </td>
               </tr>
@@ -211,14 +211,14 @@ export function Schedule({ onSelect }: { onSelect: (mr: string) => void }) {
                     onDoubleClick={() => onSelect(p.mr)}
                   >
                     <td style={{ fontWeight: 600 }}>{p.name}</td>
-                    <td style={isLocked ? { color: '#999', fontStyle: 'italic' } : undefined}>
+                    <td style={isLocked ? { color: 'var(--text-muted)', fontStyle: 'italic' } : undefined}>
                       {isLocked ? '••••••' : (p.dob || '—')}
                     </td>
                     <td>{p.sex || '—'}</td>
                     <td style={{ color: 'var(--blue-mid)', fontWeight: 500 }}>{p.mr}</td>
                     <td
                       title={isLocked ? '' : (p.cc || '')}
-                      style={isLocked ? { color: '#999', fontStyle: 'italic' } : { color: '#444' }}
+                      style={isLocked ? { color: 'var(--text-muted)', fontStyle: 'italic' } : { color: 'var(--text-main)' }}
                     >
                       {ccDisplay}
                     </td>
@@ -425,7 +425,7 @@ function AddPatientForm({ onSaved, onClose }: { onSaved: () => void; onClose: ()
       <Field label="Appointment Time">
         <input type="time" value={appt} onChange={(e) => setAppt(e.target.value)} />
       </Field>
-      {error && <div className="status-message" style={{ color: 'var(--red)' }}>{error}</div>}
+      {error && <div className="status-message" style={{ color: 'var(--red-text)' }}>{error}</div>}
       <div className="modal-actions">
         <button type="button" className="btn btn-outline" onClick={onClose}>
           Cancel
@@ -466,7 +466,7 @@ function GenerateCaseForm({ onSaved, onClose }: { onSaved: () => void; onClose: 
           placeholder="e.g. Cardiology"
         />
       </Field>
-      {error && <div className="status-message" style={{ color: 'var(--red)' }}>{error}</div>}
+      {error && <div className="status-message" style={{ color: 'var(--red-text)' }}>{error}</div>}
       <div className="modal-actions">
         <button type="button" className="btn btn-outline" onClick={onClose}>
           Cancel
@@ -545,7 +545,7 @@ function SetPasswordForm({
           placeholder="Enter a password"
         />
       </Field>
-      {error && <div className="status-message" style={{ color: 'var(--red)' }}>{error}</div>}
+      {error && <div className="status-message" style={{ color: 'var(--red-text)' }}>{error}</div>}
       {ok && <div className="status-message" style={{ color: 'var(--green)' }}>{ok}</div>}
       <div className="modal-actions">
         <button type="button" className="btn btn-outline" onClick={onClose}>

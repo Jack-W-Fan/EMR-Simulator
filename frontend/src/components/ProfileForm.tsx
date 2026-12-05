@@ -52,7 +52,7 @@ export function ProfileForm({ user, onClose }: { user: { displayName: string; em
       <Field label="Confirm Password">
         <input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
       </Field>
-      {error && <div className="status-message" style={{ color: 'var(--red)' }}>{error}</div>}
+      {error && <div className="status-message" style={{ color: 'var(--red-text)' }}>{error}</div>}
       {ok && <div className="status-message" style={{ color: 'var(--green)' }}>{ok}</div>}
       <div className="modal-actions">
         <button type="button" className="btn btn-outline" onClick={onClose}>

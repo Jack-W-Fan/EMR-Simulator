@@ -157,7 +157,7 @@ export function ConsultsPanel({ patient }: { patient: FullPatient }) {
           <Field label="Summary">
             <input value={summary} onChange={(e) => setSummary(e.target.value)} placeholder="Reason for consultation..." />
           </Field>
-          {error && <div className="status-message" style={{ color: 'var(--red)' }}>{error}</div>}
+          {error && <div className="status-message" style={{ color: 'var(--red-text)' }}>{error}</div>}
           <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 8 }}>
             <button className="btn btn-green" onClick={add} disabled={busy}>
               <i className="ti ti-plus" /> Request Consultation

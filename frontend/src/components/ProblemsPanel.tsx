@@ -115,7 +115,7 @@ export function ProblemsPanel({ patient }: { patient: FullPatient }) {
             <input value={custom} onChange={(e) => setCustom(e.target.value)} placeholder="Enter custom problem name" />
           </div>
         )}
-        {error && <div className="status-message" style={{ color: 'var(--red)' }}>{error}</div>}
+        {error && <div className="status-message" style={{ color: 'var(--red-text)' }}>{error}</div>}
         {problems.length ? (
           <table className="med-table">
             <thead>

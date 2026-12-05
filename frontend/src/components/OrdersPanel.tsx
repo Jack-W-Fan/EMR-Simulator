@@ -241,7 +241,7 @@ export function OrdersPanel({ patient }: { patient: FullPatient }) {
           <Field label="Notes">
             <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Additional notes..." />
           </Field>
-          {error && <div className="status-message" style={{ color: 'var(--red)' }}>{error}</div>}
+          {error && <div className="status-message" style={{ color: 'var(--red-text)' }}>{error}</div>}
           <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 8 }}>
             <button className="btn btn-green" onClick={add} disabled={busy}>
               <i className="ti ti-plus" /> Add Order

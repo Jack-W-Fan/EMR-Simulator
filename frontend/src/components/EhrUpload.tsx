@@ -39,7 +39,7 @@ export function EhrUploadForm({ onSaved, onClose }: { onSaved: () => void; onClo
         accept=".pdf,.docx"
         onChange={(e) => setFile(e.target.files?.[0] || null)}
       />
-      {error && <div className="status-message" style={{ color: 'var(--red)' }}>{error}</div>}
+      {error && <div className="status-message" style={{ color: 'var(--red-text)' }}>{error}</div>}
       {ok && <div className="status-message" style={{ color: 'var(--green)' }}>{ok}</div>}
       <div className="modal-actions">
         <button type="button" className="btn btn-outline" onClick={onClose}>

@@ -156,7 +156,7 @@ export function EncounterForm({ patient }: { patient: FullPatient }) {
             />
           </Field>
         ))}
-        {error && <div className="status-message" style={{ color: 'var(--red)' }}>{error}</div>}
+        {error && <div className="status-message" style={{ color: 'var(--red-text)' }}>{error}</div>}
         <div className="modal-actions">
           <button
             type="button"

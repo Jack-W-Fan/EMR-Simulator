@@ -126,7 +126,7 @@ export function PatientChart({ mr, onBack }: { mr: string; onBack: () => void })
             placeholder="Password"
             autoFocus
           />
-          {pwError && <div className="status-message" style={{ color: 'var(--red)' }}>{pwError}</div>}
+          {pwError && <div className="status-message" style={{ color: 'var(--red-text)' }}>{pwError}</div>}
           <div className="modal-actions">
             <button className="btn btn-outline" onClick={onBack}>
               Back
@@ -235,10 +235,10 @@ export function PatientChart({ mr, onBack }: { mr: string; onBack: () => void })
         >
           <i className="ti ti-file-plus" /> Add Addendum
         </button>
-        <button className="btn-tab" style={{ color: '#7c3aed' }} onClick={() => setInterviewOpen(true)}>
+        <button className="btn-tab btn-tab-ai" onClick={() => setInterviewOpen(true)}>
           <i className="ti ti-message-circle" /> Interview
         </button>
-        <button className="btn-tab" style={{ color: 'var(--red)' }} onClick={handleDelete}>
+        <button className="btn-tab btn-tab-danger" onClick={handleDelete}>
           <i className="ti ti-trash" /> Delete Patient
         </button>
         <span style={{ marginLeft: 'auto', color: 'rgba(255,255,255,0.85)', fontSize: 11 }}>
@@ -311,7 +311,7 @@ export function PatientChart({ mr, onBack }: { mr: string; onBack: () => void })
                     <div className="info-row"><span className="info-label">MR Number</span><span className="info-value" style={{ color: 'var(--blue-mid)', fontWeight: 600 }}>{patient.mr}</span></div>
                     <div className="info-row"><span className="info-label">Phone</span><span className="info-value">{patient.phone || '—'}</span></div>
                     <div className="info-row"><span className="info-label">Insurance</span><span className="info-value">{patient.ins || '—'}</span></div>
-                    <div className="info-row"><span className="info-label">Drug Allergies</span><span className="info-value" style={{ color: 'var(--red)' }}>{drugAllergies || 'None'}</span></div>
+                    <div className="info-row"><span className="info-label">Drug Allergies</span><span className="info-value" style={{ color: 'var(--red-text)' }}>{drugAllergies || 'None'}</span></div>
                   </>
                 )}
               </div>
@@ -393,7 +393,7 @@ export function PatientChart({ mr, onBack }: { mr: string; onBack: () => void })
         title={<><i className="ti ti-file-plus" aria-hidden="true" /> Add Addendum</>}
         onClose={() => setAddendumOpen(false)}
       >
-        <p style={{ fontSize: 11, color: '#666', marginBottom: 12 }}>
+        <p style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 12 }}>
           Write an addendum to be appended to the physician note.
         </p>
         <div className="field">

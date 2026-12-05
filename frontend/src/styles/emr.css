@@ -9,16 +9,26 @@
   --blue-mid:    #1565c0;
   --blue-light:  #1976d2;
   --blue-pale:   #e3f2fd;
+  --blue-selected: #bbdefb; /* selected table row tint (one-off, now a token) */
   --green:       #2e7d32; /* 5.13:1 vs white text (was #43a047, 3.30:1) */
   --green-dark:  #1b5e20;
   --black-bar:   #212121;
   --text-main:   #212121;
   --text-muted:  #666;
   --border:      #ddd;
+  /* Inputs keep the one-step-darker border (#bbb) as the sanctioned input
+     token; --border #ddd stays for cards/tables. */
+  --border-input: #bbb;
   --bg:          #f0f4f8;
   --white:       #ffffff;
   --orange:      #ffa726;
-  --red:         #e53935;
+  --orange-text: #c2410c; /* 4.5:1+ on white — for orange text/stat numbers */
+  --red:         #e53935; /* dots/decoration only */
+  --red-text:    #c62828; /* 6.0:1+ — for error text and small red labels */
+  /* "AI action" accent — the sanctioned violet pair (user waiver, spec §1a/§7.3).
+     Exactly one class (.btn-purple/.btn-tab-ai) and one hex pair app-wide. */
+  --violet:       #7c3aed;
+  --violet-dark:  #6d28d9;
   --shadow:      0 2px 8px rgba(0,0,0,0.10);
 }
 
@@ -98,7 +108,7 @@
 /* .field covers inputs and selects alike; selects must not fall back to UA styling. */
 .field input, .field select {
   width: 100%; height: 38px;
-  border: 1px solid #bbb; border-radius: 4px;
+  border: 1px solid var(--border-input); border-radius: 4px;
   padding: 0 12px; font-size: 13px; color: var(--text-main);
   background: #fafafa; outline: none; transition: border-color 0.15s;
   font-family: inherit;
@@ -150,11 +160,12 @@
 .btn-outline:hover { background: var(--blue-pale); }
 /* Sanctioned "AI action" token — one class, one hex pair for the whole app;
    geometry inherits from .btn (34px, r4, 12px/600). */
-.btn-purple {
-  background: #7c3aed;
-  color: white;
-}
-.btn-purple:hover { background: #6d28d9; }
+.btn-purple { background: var(--violet); color: white; }
+.btn-purple:hover { background: var(--violet-dark); }
+/* AI-cue variant for chip buttons on colored bars (Interview tab). */
+.btn-tab-ai { color: var(--violet); }
+/* Destructive chip variant on colored bars (Delete Patient). */
+.btn-tab-danger { color: var(--red-text); }
 
 .table-wrap {
   background: var(--white);
@@ -176,7 +187,7 @@
 .emr-page tbody tr { border-bottom: 1px solid #f0f0f0; cursor: pointer; transition: background 0.1s; }
 .emr-page tbody tr:last-child { border-bottom: none; }
 .emr-page tbody tr:hover { background: var(--blue-pale); }
-.emr-page tbody tr.selected { background: #bbdefb; }
+.emr-page tbody tr.selected { background: var(--blue-selected); }
 .emr-page td { padding: 9px 10px; color: var(--text-main); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .badge {
@@ -185,12 +196,14 @@
   border-radius: 12px; white-space: nowrap;
 }
 .badge-dot { width: 7px; height: 7px; border-radius: 50%; }
-.badge.waiting  { background: #fff3e0; color: #e65100; }
+.badge.waiting  { background: #fff3e0; color: #bf4300; } /* 4.6:1 (was #e65100, 3.46:1) */
 .badge.ready    { background: #e8f5e9; color: #1b5e20; }
 .badge.complete { background: #e3f2fd; color: #0d47a1; }
 .badge.cancelled{ background: #ffebee; color: #b71c1c; }
 .badge.pending  { background: #f3e5f5; color: #6a1b9a; }
 .badge.default  { background: #f5f5f5; color: #424242; }
+/* .dot-* are literal copies of the .badge-* text color family. The pending
+   violet stays: supplements are the same "AI-generated" family as .btn-purple. */
 .dot-waiting  { background: #ffa726; }
 .dot-ready    { background: #43a047; }
 .dot-complete { background: #1565c0; }
@@ -313,7 +326,7 @@
 .problem-add-row .field { flex: 1; margin-bottom: 0; }
 .problem-add-row select { width: 100%; height: 34px; border: 1px solid var(--border); border-radius: 4px; padding: 0 10px; font-size: 12px; outline: none; }
 .problem-add-row select:focus { border-color: var(--blue-mid); }
-.remove-btn { color: var(--red); cursor: pointer; border: none; background: none; font-size: 16px; padding: 4px 8px; border-radius: 4px; }
+.remove-btn { color: var(--red-text); cursor: pointer; border: none; background: none; font-size: 16px; padding: 4px 8px; border-radius: 4px; }
 .remove-btn:hover { background: #ffebee; }
 .order-subtabs { margin-left: auto; display: flex; gap: 4px; }
 .order-subtabs .btn-tab { font-size: 11px; height: 28px; padding: 0 10px; }
@@ -386,7 +399,7 @@
 .password-prompt h2 { font-size: 15px; font-weight: 600; color: var(--blue-mid); }
 .password-prompt p { font-size: 12px; color: var(--text-muted); }
 .password-prompt input {
-  width: 240px; height: 38px; border: 1px solid #bbb; border-radius: 4px;
+  width: 240px; height: 38px; border: 1px solid var(--border-input); border-radius: 4px;
   padding: 0 12px; font-size: 13px; color: var(--text-main);
   background: white; outline: none; transition: border-color 0.15s;
 }
@@ -414,7 +427,7 @@
 .note-actions .btn-outline, .note-actions .btn-danger-outline {
   height: 28px; padding: 0 10px; font-size: 11px;
 }
-.btn-danger-outline { background: white; color: var(--red); border: 1px solid var(--red); }
+.btn-danger-outline { background: white; color: var(--red-text); border: 1px solid var(--red-text); }
 .btn-danger-outline:hover { background: #ffebee; }
 /* Shared action row used inside Modal children (matches main's .modal-footer). */
 .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
