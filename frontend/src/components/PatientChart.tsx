@@ -387,29 +387,30 @@ export function PatientChart({ mr, onBack }: { mr: string; onBack: () => void })
         <ProfileForm user={user} onClose={() => setShowProfile(false)} />
       </Modal>
 
-      {/* Add Addendum modal — main's #addendumModal */}
-      <div className={addendumOpen ? 'modal-overlay open' : 'modal-overlay'}>
-        <div className="modal" style={{ width: 500 }} onClick={(e) => e.stopPropagation()}>
-          <h3><i className="ti ti-file-plus" /> Add Addendum</h3>
-          <p style={{ fontSize: 11, color: '#666', marginBottom: 12 }}>
-            Write an addendum to be appended to the physician note.
-          </p>
-          <div className="field">
-            <label>Addendum Text</label>
-            <textarea
-              rows={8}
-              value={addendumText}
-              onChange={(e) => setAddendumText(e.target.value)}
-              placeholder="Enter addendum text..."
-              style={{ width: '100%', border: '1px solid var(--border)', borderRadius: 4, padding: 10, fontSize: 12, resize: 'vertical' }}
-            />
-          </div>
-          <div className="modal-footer">
-            <button className="btn btn-outline" onClick={() => setAddendumOpen(false)}>Cancel</button>
-            <button className="btn btn-green" onClick={submitAddendum}>Submit Addendum</button>
-          </div>
+      {/* Add Addendum modal — main's #addendumModal (shares Modal for ×/Escape/overlay-close) */}
+      <Modal
+        open={addendumOpen}
+        title={<><i className="ti ti-file-plus" aria-hidden="true" /> Add Addendum</>}
+        onClose={() => setAddendumOpen(false)}
+      >
+        <p style={{ fontSize: 11, color: '#666', marginBottom: 12 }}>
+          Write an addendum to be appended to the physician note.
+        </p>
+        <div className="field">
+          <label>Addendum Text</label>
+          <textarea
+            rows={8}
+            value={addendumText}
+            onChange={(e) => setAddendumText(e.target.value)}
+            placeholder="Enter addendum text..."
+            style={{ width: '100%', border: '1px solid var(--border)', borderRadius: 4, padding: 10, fontSize: 12, resize: 'vertical' }}
+          />
         </div>
-      </div>
+        <div className="modal-footer">
+          <button className="btn btn-outline" onClick={() => setAddendumOpen(false)}>Cancel</button>
+          <button className="btn btn-green" onClick={submitAddendum}>Submit Addendum</button>
+        </div>
+      </Modal>
 
       <Interview mr={mr} open={interviewOpen} onClose={() => setInterviewOpen(false)} />
     </div>

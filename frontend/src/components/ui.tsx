@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 
 // Small shared UI primitives used across the EMR views.
 
@@ -15,6 +15,16 @@ export function Modal({
   children: ReactNode;
   wide?: boolean;
 }) {
+  // Escape-to-close for every modal sharing this component.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
   if (!open) return null;
   return (
     <div className="modal-overlay open" role="dialog" aria-modal="true" onClick={onClose}>
@@ -22,7 +32,12 @@ export function Modal({
         className={wide ? 'modal wide' : 'modal'}
         onClick={(e) => e.stopPropagation()}
       >
-        <h3>{title}</h3>
+        <div className="modal-header">
+          <h3>{title}</h3>
+          <button type="button" className="modal-close" aria-label="Close" onClick={onClose}>
+            <i className="ti ti-x" aria-hidden="true" />
+          </button>
+        </div>
         {children}
       </div>
     </div>
