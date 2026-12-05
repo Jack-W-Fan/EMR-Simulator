@@ -75,6 +75,15 @@ test('admin can always read a password-protected patient', async () => {
   assert.equal(r.body.mr, mr);
 });
 
+test('GET /api/patients/access-status-all returns JSON, not the /:mr 404', async () => {
+  // Route-order regression: /:mr is defined before the sub-router mounts in
+  // index.js, so a literal path like /access-status-all must still be matched
+  // by the access sub-router (mounted first) instead of falling into /:mr.
+  const r = await req(ctx.base, adminCookie, 'GET', '/api/patients/access-status-all');
+  assert.equal(r.status, 200);
+  assert.ok(r.body && typeof r.body === 'object' && !Array.isArray(r.body));
+});
+
 test('PUT /:mr/status updates status for an accessible patient', async () => {
   const created = await req(ctx.base, adminCookie, 'POST', '/api/patients', {
     name: 'Status, Patient',

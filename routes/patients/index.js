@@ -10,6 +10,22 @@ const {
 
 const router = express.Router();
 
+// ── Resource sub-routers (each defines its full /:mr/... paths) ─────
+// Mounted BEFORE the core /:mr routes below: Express matches in mount order,
+// so literal paths like /access-status-all must win over the /:mr wildcard.
+router.use(require('./medications'));
+router.use(require('./orders'));
+router.use(require('./problems'));
+router.use(require('./consultations'));
+router.use(require('./studies'));
+router.use(require('./notes'));
+router.use(require('./nursing'));
+router.use(require('./imaging'));
+router.use(require('./allergies'));
+router.use(require('./interview'));
+router.use(require('./generateCase'));
+router.use(require('./access'));
+
 // ── Core patient routes ──────────────────────────────────────────────
 
 router.get('/', requireAuth, (req, res) => {
@@ -299,19 +315,5 @@ router.delete('/:mr/generate-only', requireAuth, (req, res) => {
   console.log(`[delete-case] User ${req.session.userId} deleted generated case ${mr}`);
   res.json({ success: true });
 });
-
-// ── Resource sub-routers (each defines its full /:mr/... paths) ─────
-router.use(require('./medications'));
-router.use(require('./orders'));
-router.use(require('./problems'));
-router.use(require('./consultations'));
-router.use(require('./studies'));
-router.use(require('./notes'));
-router.use(require('./nursing'));
-router.use(require('./imaging'));
-router.use(require('./allergies'));
-router.use(require('./interview'));
-router.use(require('./generateCase'));
-router.use(require('./access'));
 
 module.exports = router;
