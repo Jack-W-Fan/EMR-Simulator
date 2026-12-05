@@ -94,7 +94,7 @@ h1 {
   display: grid;
   grid-template-columns: minmax(210px, 0.72fr) minmax(0, 1.35fr) minmax(250px, 0.78fr);
   gap: 16px;
-  align-items: center;
+  align-items: stretch;
   padding: 8px 0 14px;
 }
 
@@ -110,6 +110,29 @@ h1 {
   max-height: 320px;
   aspect-ratio: 16 / 9;
   object-fit: cover;
+}
+
+/* Bottom-align the three intro columns on desktop: cells stretch (above),
+   the photo fills its cell (object-fit crops), and the team tabs pin to the
+   column bottom. Mobile (≤880px) stacks single-column and is untouched. */
+@media (min-width: 881px) {
+  .team-photo-wrap {
+    display: flex;
+  }
+
+  .team-photo {
+    height: 100%;
+    max-height: none;
+  }
+
+  .intro-text {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .intro-text .team-tabs {
+    margin-top: auto;
+  }
 }
 
 .intro-text {
@@ -393,7 +416,7 @@ footer {
   }
 
   .team-photo {
-    max-height: 252px;
+    max-height: none;
   }
 
   .auth-card {
@@ -437,7 +460,7 @@ footer {
   }
 
   .team-photo {
-    max-height: 280px;
+    max-height: none;
   }
 
   .intro-text article {
