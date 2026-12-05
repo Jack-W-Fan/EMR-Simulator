@@ -106,6 +106,8 @@
 .page-header {
   display: flex; align-items: center;
   justify-content: space-between;
+  /* Match .content's horizontal padding so the header aligns with the grid below. */
+  padding: 0 20px;
   margin-bottom: 14px;
 }
 .page-title { font-size: 15px; font-weight: 600; color: var(--blue-mid); }
