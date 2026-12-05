@@ -9,8 +9,8 @@
   --blue-mid:    #1565c0;
   --blue-light:  #1976d2;
   --blue-pale:   #e3f2fd;
-  --green:       #43a047;
-  --green-dark:  #388e3c;
+  --green:       #2e7d32; /* 5.13:1 vs white text (was #43a047, 3.30:1) */
+  --green-dark:  #1b5e20;
   --black-bar:   #212121;
   --text-main:   #212121;
   --text-muted:  #666;
@@ -254,9 +254,9 @@
 }
 .action-bar-black { background: var(--black-bar); }
 .action-bar .btn-tab {
-  background: rgba(255,255,255,0.18); color: white;
-  border: 1px solid rgba(255,255,255,0.3); border-radius: 4px;
-  height: 30px; padding: 0 12px; font-size: 11px; font-weight: 600;
+  background: rgba(255,255,255,0.28); color: white;
+  border: 1px solid rgba(255,255,255,0.45); border-radius: 4px;
+  height: 30px; padding: 0 12px; font-size: 12px; font-weight: 600;
   cursor: pointer; white-space: nowrap;
   display: inline-flex; align-items: center; gap: 5px;
   transition: background 0.12s;
@@ -307,7 +307,7 @@
 .remove-btn { color: var(--red); cursor: pointer; border: none; background: none; font-size: 16px; padding: 3px 5px; border-radius: 3px; }
 .remove-btn:hover { background: #ffebee; }
 .order-subtabs { margin-left: auto; display: flex; gap: 4px; }
-.order-subtabs .btn-tab { font-size: 10px; height: 26px; padding: 0 10px; }
+.order-subtabs .btn-tab { font-size: 11px; height: 26px; padding: 0 10px; }
 
 .imaging-box {
   background: var(--black-bar); border-radius: 4px;
