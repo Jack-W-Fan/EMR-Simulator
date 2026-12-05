@@ -112,32 +112,9 @@ h1 {
   object-fit: cover;
 }
 
-/* Bottom-align the three intro columns on desktop: cells stretch (above),
-   the photo fills its cell (object-fit crops), and the team tabs pin to the
-   column bottom. Mobile (≤880px) stacks single-column and is untouched. */
-@media (min-width: 881px) {
-  .team-photo-wrap {
-    display: flex;
-  }
-
-  .team-photo {
-    height: 100%;
-    max-height: none;
-  }
-
-  .intro-text {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .intro-text .team-tabs {
-    margin-top: auto;
-  }
-}
-
 .intro-text {
   display: grid;
-  gap: 10px;
+  gap: 8px;
 }
 
 .intro-text article {
@@ -160,6 +137,47 @@ h1 {
 .program-card p {
   margin: 0;
   color: var(--muted);
+}
+
+/* Bottom-align the three intro columns on desktop: cells stretch (intro-section),
+   the photo fills its cell (object-fit crops), and the two intro cards SHARE
+   the stretched column height evenly with an 8px gap (matching .program-grid)
+   so no dead space is left between them. Placed after the base .intro-text
+   rule so these win the cascade. Mobile (≤880px) stacks and is untouched. */
+@media (min-width: 881px) {
+  .team-photo-wrap {
+    display: flex;
+  }
+
+  .team-photo {
+    height: 100%;
+    max-height: none;
+  }
+
+  .intro-text {
+    display: grid;
+    /* Two rows split so the VISIBLE card boxes are exactly even: the team
+       half also holds the 36px tab-button row, so its row gets 36px more.
+       1fr 1fr split the halves evenly but left the Old Team card 36px
+       shorter than the mission card. */
+    grid-template-rows: calc((100% - 8px - 36px) / 2) calc((100% - 8px + 36px) / 2);
+    gap: 8px;
+    min-height: 0;
+  }
+
+  /* The Old/New Team card is the article inside .team-tab-content — stretch
+     it through the tabs so the visible card box fills its half of the column. */
+  .intro-text > .team-tabs .team-tab-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .intro-text > .team-tabs .team-tab-content article {
+    flex: 1;
+    min-height: 0;
+  }
 }
 
 .auth-section {
