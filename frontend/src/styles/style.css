@@ -504,7 +504,7 @@ footer {
   font-weight: 700;
   font-size: 0.82rem;
   cursor: pointer;
-  transition: all 150ms ease;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
 }
 
 .team-tab.active {
@@ -574,6 +574,17 @@ footer {
 @media (max-width: 900px) {
   .video-gallery {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Accessibility: honor reduced-motion (spec §5). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }
 .program-card *,

@@ -186,7 +186,7 @@
   text-transform: uppercase; letter-spacing: 0.4px;
 }
 .emr-page thead th:last-child { border-right: none; }
-.emr-page tbody tr { border-bottom: 1px solid #f0f0f0; cursor: pointer; transition: background 0.1s; }
+.emr-page tbody tr { border-bottom: 1px solid #f0f0f0; cursor: pointer; transition: background 0.12s; }
 .emr-page tbody tr:last-child { border-bottom: none; }
 .emr-page tbody tr:hover { background: var(--blue-pale); }
 .emr-page tbody tr.selected { background: var(--blue-selected); }
@@ -244,7 +244,7 @@
   margin-left: auto; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);
   color: white; border-radius: 4px; padding: 3px 8px; cursor: pointer;
   font-size: 11px; display: flex; align-items: center; justify-content: center;
-  gap: 4px; min-width: 30px; min-height: 30px; transition: background 0.2s;
+  gap: 4px; min-width: 30px; min-height: 30px; transition: background 0.15s;
 }
 .header-edit-btn:hover { background: rgba(255,255,255,0.3); }
 .info-card-body.editing .info-row { display: none; }
@@ -256,7 +256,7 @@
   font-size: 12px; font-family: inherit; background: var(--white);
 }
 .edit-form .edit-row input:focus, .edit-form .edit-row select:focus {
-  outline: none; border-color: var(--blue-mid);
+  outline: none; border-color: var(--blue-mid); box-shadow: 0 0 0 3px rgba(21,101,192,0.12);
 }
 .edit-form .edit-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
 .info-card-body { padding: 12px 16px; }
@@ -322,15 +322,15 @@
   border-radius: 4px; padding: 0 12px; font-size: 12px; outline: none;
 }
 .lab-form textarea { height: 80px; padding: 8px 10px; resize: vertical; }
-.lab-form input:focus, .lab-form select:focus, .lab-form textarea:focus { border-color: var(--blue-mid); }
+.lab-form input:focus, .lab-form select:focus, .lab-form textarea:focus { border-color: var(--blue-mid); box-shadow: 0 0 0 3px rgba(21,101,192,0.12); }
 
 .note-area { width: 100%; height: 120px; border: 1px solid var(--border); border-radius: 4px; padding: 10px; font-size: 12px; resize: vertical; outline: none; font-family: inherit; }
-.note-area:focus { border-color: var(--blue-mid); }
+.note-area:focus { border-color: var(--blue-mid); box-shadow: 0 0 0 3px rgba(21,101,192,0.12); }
 
 .problem-add-row { display: flex; gap: 8px; align-items: flex-end; margin-bottom: 16px; }
 .problem-add-row .field { flex: 1; margin-bottom: 0; }
 .problem-add-row select { width: 100%; height: 34px; border: 1px solid var(--border); border-radius: 4px; padding: 0 10px; font-size: 12px; outline: none; }
-.problem-add-row select:focus { border-color: var(--blue-mid); }
+.problem-add-row select:focus { border-color: var(--blue-mid); box-shadow: 0 0 0 3px rgba(21,101,192,0.12); }
 .remove-btn { color: var(--red-text); cursor: pointer; border: none; background: none; font-size: 16px; padding: 4px 8px; border-radius: 4px; }
 .remove-btn:hover { background: #ffebee; }
 .order-subtabs { margin-left: auto; display: flex; gap: 4px; }
@@ -348,11 +348,13 @@
 .empty-state i { font-size: 40px; margin-bottom: 8px; display: block; opacity: 0.4; }
 
 .modal-overlay {
-  display: none; position: fixed; inset: 0;
+  display: flex; position: fixed; inset: 0;
   background: rgba(0,0,0,0.45); z-index: 100;
   align-items: center; justify-content: center;
+  opacity: 0; visibility: hidden;
+  transition: opacity 150ms ease, visibility 0.15s;
 }
-.modal-overlay.open { display: flex; }
+.modal-overlay.open { opacity: 1; visibility: visible; }
 .modal {
   background: white; border-radius: 8px; padding: 24px 32px;
   width: 100%; max-width: 380px; box-shadow: 0 8px 32px rgba(0,0,0,0.2);
@@ -461,3 +463,12 @@
 .trix-content { border: 1px solid var(--border); border-top: none; border-radius: 0 0 4px 4px; }
 .trix-content ul, .trix-content ol { padding-left: 20px; margin: 4px 0; }
 .trix-content ul ul, .trix-content ol ol, .trix-content ul ol, .trix-content ol ul { padding-left: 20px; margin: 2px 0; }
+
+/* Accessibility: honor reduced-motion (spec §5). */
+@media (prefers-reduced-motion: reduce) {
+  .emr-page *, .emr-page *::before, .emr-page *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
