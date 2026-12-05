@@ -50,7 +50,7 @@ describe('EncounterForm', () => {
   it('autosaves a new-note draft to localStorage', async () => {
     vi.spyOn(apiModule, 'api').mockResolvedValue({});
     render(<EncounterForm patient={patient} />);
-    await userEvent.click(screen.getByText('+ New Note'));
+    await userEvent.click(screen.getByText('Add Note'));
 
     const cc = screen.getByPlaceholderText(/Reason for visit/i);
     await userEvent.type(cc, 'chest pain');
@@ -65,7 +65,7 @@ describe('EncounterForm', () => {
   it('rejects an empty note without calling the API', async () => {
     const apiSpy = vi.spyOn(apiModule, 'api').mockResolvedValue({});
     render(<EncounterForm patient={patient} />);
-    await userEvent.click(screen.getByText('+ New Note'));
+    await userEvent.click(screen.getByText('Add Note'));
     await userEvent.click(screen.getByText('Save Note'));
 
     expect(await screen.findByText('Please enter at least one field.')).toBeInTheDocument();
@@ -78,7 +78,7 @@ describe('EncounterForm', () => {
       return patient; // the post-save refetch
     });
     render(<EncounterForm patient={patient} />);
-    await userEvent.click(screen.getByText('+ New Note'));
+    await userEvent.click(screen.getByText('Add Note'));
 
     const phq = screen.getByPlaceholderText(/PHQ-2/i);
     await userEvent.type(phq, '2');

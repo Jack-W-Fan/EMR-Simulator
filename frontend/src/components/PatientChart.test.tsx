@@ -65,6 +65,6 @@ describe('PatientChart access gate (audit #4)', () => {
       return {};
     });
     render(<PatientChart mr="MR001" onBack={vi.fn()} />);
-    expect(await screen.findByText('Encounter Notes')).toBeInTheDocument();
+    expect(await screen.findByText('Physician Note')).toBeInTheDocument();
   });
 });

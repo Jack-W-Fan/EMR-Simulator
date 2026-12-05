@@ -3,7 +3,7 @@ import { api } from '../api';
 import { useNoteDraft, type NoteDraft } from '../hooks/useNoteDraft';
 import type { FullPatient, PhysicianNote } from '../types';
 import { stripHtml } from '../lib/esc';
-import { EmptyState, Field } from './ui';
+import { Field } from './ui';
 
 interface FieldDef {
   key: string;
@@ -178,14 +178,24 @@ export function EncounterForm({ patient }: { patient: FullPatient }) {
   }
 
   return (
-    <div>
-      <div className="section-toolbar">
-        <h2>Encounter Notes</h2>
-        <button onClick={openNew}>+ New Note</button>
+    <div className="info-card">
+      <div className="info-card-header">
+        <i className="ti ti-notes" /> Physician Note
       </div>
-      {notes.length === 0 ? (
-        <EmptyState icon="ti-note" text="No encounter notes yet." />
-      ) : (
+      <div className="info-card-body">
+        <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginBottom: 12 }}>
+          {editingId === null && (
+            <button className="btn btn-green" onClick={openNew}>
+              <i className="ti ti-plus" /> Add Note
+            </button>
+          )}
+        </div>
+        {notes.length === 0 ? (
+          <div className="empty-state">
+            <i className="ti ti-notes" />
+            No notes on file
+          </div>
+        ) : (
         <div className="note-list">
           {notes.map((n) => (
             <div key={n.id} className="note-card">
@@ -210,6 +220,7 @@ export function EncounterForm({ patient }: { patient: FullPatient }) {
           ))}
         </div>
       )}
+      </div>
     </div>
   );
 }
