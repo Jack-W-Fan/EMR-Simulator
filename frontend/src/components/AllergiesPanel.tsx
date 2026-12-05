@@ -51,9 +51,9 @@ export function AllergiesPanel({ patient }: { patient: FullPatient }) {
 
   return (
     <div className="info-card">
-      <div className="info-card-header">
+      <h2 className="info-card-header">
         <i className="ti ti-alert-triangle" /> Allergies
-      </div>
+      </h2>
       <div className="info-card-body" style={{ padding: 0 }}>
         {allergies.length ? (
           <table className="med-table">

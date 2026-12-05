@@ -53,9 +53,9 @@ export function ImagingPanel({ patient }: { patient: FullPatient }) {
 
   return (
     <div className="info-card">
-      <div className="info-card-header">
+      <h2 className="info-card-header">
         <i className="ti ti-image" /> Imaging
-      </div>
+      </h2>
       <div className="info-card-body" style={{ padding: 0 }}>
         {imaging.length ? (
           <table className="med-table">

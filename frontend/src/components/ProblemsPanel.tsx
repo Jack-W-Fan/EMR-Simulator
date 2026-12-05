@@ -84,9 +84,9 @@ export function ProblemsPanel({ patient }: { patient: FullPatient }) {
 
   return (
     <div className="info-card">
-      <div className="info-card-header">
+      <h2 className="info-card-header">
         <i className="ti ti-list-check" /> Problem List
-      </div>
+      </h2>
       <div className="info-card-body">
         <div className="problem-add-row">
           <div className="field">

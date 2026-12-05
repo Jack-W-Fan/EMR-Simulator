@@ -260,10 +260,10 @@ export function PatientChart({ mr, onBack }: { mr: string; onBack: () => void })
 
       <div className="content" style={{ overflowY: 'auto' }}>
         {/* Info cards — main's Patient's / Encounter's Information panels */}
-        <div className="patient-layout" style={{ marginBottom: 14 }}>
+        <div className="patient-layout" style={{ marginBottom: 16 }}>
           <div className="patient-col" style={{ maxWidth: 320 }}>
             <div className="info-card">
-              <div className="info-card-header">
+              <h2 className="info-card-header">
                 <i className="ti ti-user" /> Patient's Information
                 <button
                   className="header-edit-btn"
@@ -272,7 +272,7 @@ export function PatientChart({ mr, onBack }: { mr: string; onBack: () => void })
                 >
                   <i className="ti ti-pencil" />
                 </button>
-              </div>
+              </h2>
               <div className={editPatient ? 'info-card-body editing' : 'info-card-body'}>
                 <div
                   className="patient-photo"
@@ -319,7 +319,7 @@ export function PatientChart({ mr, onBack }: { mr: string; onBack: () => void })
           </div>
           <div className="patient-col">
             <div className="info-card">
-              <div className="info-card-header">
+              <h2 className="info-card-header">
                 <i className="ti ti-clipboard-list" /> Encounter's Information
                 <button
                   className="header-edit-btn"
@@ -328,7 +328,7 @@ export function PatientChart({ mr, onBack }: { mr: string; onBack: () => void })
                 >
                   <i className="ti ti-pencil" />
                 </button>
-              </div>
+              </h2>
               <div className={editEncounter ? 'info-card-body editing' : 'info-card-body'}>
                 {editEncounter ? (
                   <EncounterEditForm patient={patient} mr={mr} onSaved={() => { setEditEncounter(false); void refresh(); }} />

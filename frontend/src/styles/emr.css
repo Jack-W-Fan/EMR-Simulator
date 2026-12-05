@@ -61,7 +61,7 @@
 }
 .logo-circle i { font-size: 24px; color: var(--blue-dark); }
 .top-title { color: white; font-size: 14px; font-weight: 600; line-height: 1.35; }
-.top-title small { display: block; font-size: 10px; font-weight: 400; opacity: 0.75; }
+.top-title small { display: block; font-size: 11px; font-weight: 400; opacity: 0.75; }
 .top-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
 .top-right span { color: rgba(255,255,255,0.85); font-size: 12px; }
 .top-right i { color: white; font-size: 20px; cursor: pointer; opacity: 0.85; }
@@ -81,7 +81,7 @@
 .nav-item {
   color: rgba(255,255,255,0.7);
   font-size: 12px;
-  padding: 9px 15px;
+  padding: 8px 16px;
   cursor: pointer;
   border-bottom: 2px solid transparent;
   white-space: nowrap;
@@ -101,7 +101,7 @@
   align-items: center;
   justify-content: space-between;
 }
-.bottom-bar span { color: rgba(255,255,255,0.6); font-size: 10px; }
+.bottom-bar span { color: rgba(255,255,255,0.6); font-size: 11px; }
 
 .field { margin-bottom: 16px; }
 .field label { display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 4px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.4px; }
@@ -120,18 +120,20 @@
   justify-content: space-between;
   /* Match .content's horizontal padding so the header aligns with the grid below. */
   padding: 0 20px;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
-.page-title { font-size: 15px; font-weight: 600; color: var(--blue-mid); }
+/* .page-title is an <h1> element (heading semantics); classes carry the styling
+   so the element swap is visually inert despite UA heading defaults. */
+.page-title { font-size: 15px; font-weight: 600; color: var(--blue-mid); line-height: 1.2; }
 .page-sub { font-size: 11px; color: var(--text-muted); }
 /* Meta line with an explicit gap so the mid-dot doesn't run into labels. */
 .header-meta { display: flex; gap: 8px; align-items: baseline; justify-content: flex-end; }
 
-.stats-row { display: flex; gap: 10px; margin-bottom: 14px; }
+.stats-row { display: flex; gap: 12px; margin-bottom: 16px; }
 .stat-card {
   flex: 1; background: var(--white);
   border-radius: 6px; border: 1px solid var(--border);
-  padding: 10px 14px;
+  padding: 12px 16px;
 }
 .stat-card .num { font-size: 24px; font-weight: 700; }
 .stat-card .lbl { font-size: 11px; color: var(--text-muted); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.4px; }
@@ -145,7 +147,7 @@
 .btn {
   height: 34px; padding: 0 14px; border-radius: 4px;
   font-size: 12px; font-weight: 600; cursor: pointer; border: none;
-  display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
   transition: background 0.15s, transform 0.1s;
 }
 .btn:active { transform: scale(0.97); }
@@ -178,20 +180,20 @@
 .emr-page thead { background: var(--blue-mid); }
 .emr-page thead th {
   color: white; font-size: 11px; font-weight: 600;
-  padding: 10px 10px; text-align: left;
+  padding: 10px 12px; text-align: left;
   border-right: 1px solid rgba(255,255,255,0.15);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  text-transform: uppercase; letter-spacing: 0.3px;
+  text-transform: uppercase; letter-spacing: 0.4px;
 }
 .emr-page thead th:last-child { border-right: none; }
 .emr-page tbody tr { border-bottom: 1px solid #f0f0f0; cursor: pointer; transition: background 0.1s; }
 .emr-page tbody tr:last-child { border-bottom: none; }
 .emr-page tbody tr:hover { background: var(--blue-pale); }
 .emr-page tbody tr.selected { background: var(--blue-selected); }
-.emr-page td { padding: 9px 10px; color: var(--text-main); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.emr-page td { padding: 8px 12px; color: var(--text-main); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .badge {
-  display: inline-flex; align-items: center; gap: 5px;
+  display: inline-flex; align-items: center; gap: 4px;
   font-size: 11px; font-weight: 600; padding: 2px 8px;
   border-radius: 12px; white-space: nowrap;
 }
@@ -226,7 +228,7 @@
 }
 .action-btn:hover { background: var(--blue-pale); }
 
-.patient-layout { display: flex; gap: 14px; }
+.patient-layout { display: flex; gap: 16px; }
 .patient-col { flex: 1; display: flex; flex-direction: column; gap: 12px; }
 .info-card {
   background: var(--white); border-radius: 6px;
@@ -234,7 +236,7 @@
 }
 .info-card-header {
   background: var(--blue-mid); color: white;
-  padding: 8px 14px; font-size: 12px; font-weight: 600;
+  padding: 8px 14px; font-size: 12px; font-weight: 600; line-height: 1.2;
   display: flex; align-items: center; gap: 8px;
   text-transform: uppercase; letter-spacing: 0.4px;
 }
@@ -246,9 +248,9 @@
 }
 .header-edit-btn:hover { background: rgba(255,255,255,0.3); }
 .info-card-body.editing .info-row { display: none; }
-.edit-form { display: flex; flex-direction: column; gap: 10px; }
+.edit-form { display: flex; flex-direction: column; gap: 12px; }
 .edit-form .edit-row { display: flex; align-items: center; gap: 8px; font-size: 12px; }
-.edit-form .edit-row label { color: var(--text-muted); width: 110px; flex-shrink: 0; font-size: 11px; text-transform: uppercase; letter-spacing: 0.3px; }
+.edit-form .edit-row label { color: var(--text-muted); width: 110px; flex-shrink: 0; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; }
 .edit-form .edit-row input, .edit-form .edit-row select {
   flex: 1; padding: 5px 8px; border: 1px solid var(--border); border-radius: 4px;
   font-size: 12px; font-family: inherit; background: var(--white);
@@ -257,10 +259,10 @@
   outline: none; border-color: var(--blue-mid);
 }
 .edit-form .edit-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
-.info-card-body { padding: 14px; }
+.info-card-body { padding: 12px 16px; }
 .info-row { display: flex; margin-bottom: 8px; font-size: 12px; }
 .info-row:last-child { margin-bottom: 0; }
-.info-label { color: var(--text-muted); width: 130px; flex-shrink: 0; font-size: 11px; text-transform: uppercase; letter-spacing: 0.3px; padding-top: 1px; }
+.info-label { color: var(--text-muted); width: 130px; flex-shrink: 0; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; padding-top: 1px; }
 .info-value { color: var(--text-main); font-weight: 500; }
 .patient-photo {
   width: 80px; height: 80px; border-radius: 50%;
@@ -280,7 +282,7 @@
   border: 1px solid rgba(255,255,255,0.45); border-radius: 4px;
   height: 28px; padding: 0 12px; font-size: 12px; font-weight: 600;
   cursor: pointer; white-space: nowrap;
-  display: inline-flex; align-items: center; gap: 5px;
+  display: inline-flex; align-items: center; gap: 4px;
   transition: background 0.12s;
 }
 .action-bar .btn-tab:hover { background: rgba(255,255,255,0.3); }
@@ -288,7 +290,7 @@
 
 .section-tabs {
   background: var(--blue-dark); display: flex; align-items: center;
-  padding: 6px 14px; gap: 4px; overflow-x: auto; flex-shrink: 0;
+  padding: 8px 14px; gap: 4px; overflow-x: auto; flex-shrink: 0;
 }
 .sec-tab {
   color: rgba(255,255,255,0.85); font-size: 11px;
@@ -303,18 +305,18 @@
 .med-table { width: 100%; border-collapse: collapse; }
 .med-table th {
   background: var(--blue-dark); color: white;
-  font-size: 11px; font-weight: 600; padding: 8px 10px; text-align: left;
-  text-transform: uppercase; letter-spacing: 0.3px;
+  font-size: 11px; font-weight: 600; padding: 10px 12px; text-align: left;
+  text-transform: uppercase; letter-spacing: 0.4px;
 }
-.med-table td { padding: 8px 10px; font-size: 12px; border-bottom: 1px solid #f0f0f0; }
+.med-table td { padding: 8px 12px; font-size: 12px; border-bottom: 1px solid #f0f0f0; }
 .med-table tr:last-child td { border-bottom: none; }
 .med-table tr:hover td { background: var(--blue-pale); }
 
 .lab-form .field { margin-bottom: 12px; }
-.lab-form label { display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.3px; }
+.lab-form label { display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.4px; }
 .lab-form input, .lab-form select, .lab-form textarea {
   width: 100%; height: 34px; border: 1px solid var(--border);
-  border-radius: 4px; padding: 0 10px; font-size: 12px; outline: none;
+  border-radius: 4px; padding: 0 12px; font-size: 12px; outline: none;
 }
 .lab-form textarea { height: 80px; padding: 8px 10px; resize: vertical; }
 .lab-form input:focus, .lab-form select:focus, .lab-form textarea:focus { border-color: var(--blue-mid); }
@@ -334,7 +336,7 @@
 .imaging-box {
   background: var(--black-bar); border-radius: 4px;
   display: flex; align-items: center; justify-content: center;
-  height: 200px; color: rgba(255,255,255,0.4); font-size: 13px;
+  height: 200px; color: rgba(255,255,255,0.4); font-size: 12px;
   flex-direction: column; gap: 8px; margin-bottom: 12px;
 }
 .imaging-box i { font-size: 48px; }
@@ -349,7 +351,7 @@
 }
 .modal-overlay.open { display: flex; }
 .modal {
-  background: white; border-radius: 8px; padding: 28px 32px;
+  background: white; border-radius: 8px; padding: 24px 32px;
   width: 100%; max-width: 380px; box-shadow: 0 8px 32px rgba(0,0,0,0.2);
   max-height: 85vh; display: flex; flex-direction: column;
 }

@@ -98,7 +98,7 @@ export function Schedule({ onSelect }: { onSelect: (mr: string) => void }) {
     <div className="emr-page">
       <div className="page-header">
         <div>
-          <div className="page-title">Daily Schedule</div>
+          <h1 className="page-title">Daily Schedule</h1>
           <div className="page-sub">{dateLabel}</div>
         </div>
         <div className="page-sub header-meta" style={{ textAlign: 'right' }}>
@@ -189,13 +189,13 @@ export function Schedule({ onSelect }: { onSelect: (mr: string) => void }) {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={colCount} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: 30 }}>
+                <td colSpan={colCount} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '32px 20px' }}>
                   Loading…
                 </td>
               </tr>
             ) : filtered.length === 0 ? (
               <tr>
-                <td colSpan={colCount} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: 30 }}>
+                <td colSpan={colCount} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '32px 20px' }}>
                   No patients found.
                 </td>
               </tr>

@@ -68,10 +68,10 @@ export function InfoCard({
 }) {
   return (
     <div className="info-card">
-      <div className="info-card-header">
+      <h2 className="info-card-header">
         <i className={`ti ${icon}`} aria-hidden="true" /> {title}
         {action}
-      </div>
+      </h2>
       <div className={bodyClassName ? `info-card-body ${bodyClassName}` : 'info-card-body'}>{children}</div>
     </div>
   );

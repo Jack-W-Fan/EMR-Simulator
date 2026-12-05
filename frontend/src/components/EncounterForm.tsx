@@ -179,9 +179,9 @@ export function EncounterForm({ patient }: { patient: FullPatient }) {
 
   return (
     <div className="info-card">
-      <div className="info-card-header">
+      <h2 className="info-card-header">
         <i className="ti ti-notes" /> Physician Note
-      </div>
+      </h2>
       <div className="info-card-body">
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginBottom: 12 }}>
           {editingId === null && (

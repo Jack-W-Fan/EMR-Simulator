@@ -112,9 +112,9 @@ export function LabsPanel({ patient }: { patient: FullPatient }) {
 
   return (
     <div className="info-card">
-      <div className="info-card-header">
+      <h2 className="info-card-header">
         <i className="ti ti-flask" /> Lab Results
-      </div>
+      </h2>
       <div className="info-card-body" style={{ padding: 0 }}>
         {labs.length ? (
           <table className="med-table">

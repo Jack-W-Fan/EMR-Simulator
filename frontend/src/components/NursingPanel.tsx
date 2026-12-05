@@ -75,9 +75,9 @@ export function NursingPanel({ patient }: { patient: FullPatient }) {
 
   return (
     <div className="info-card">
-      <div className="info-card-header">
+      <h2 className="info-card-header">
         <i className="ti ti-stethoscope" /> Nursing Notes
-      </div>
+      </h2>
       <div className="info-card-body">
         {notes.length ? (
           <div style={{ marginBottom: 16 }}>

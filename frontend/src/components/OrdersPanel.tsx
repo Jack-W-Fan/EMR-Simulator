@@ -128,9 +128,9 @@ export function OrdersPanel({ patient }: { patient: FullPatient }) {
 
   return (
     <div className="info-card">
-      <div className="info-card-header">
+      <h2 className="info-card-header">
         <i className="ti ti-clipboard-plus" /> Orders
-      </div>
+      </h2>
       <div className="info-card-body" style={{ padding: 0 }}>
         <div style={{ padding: '10px 14px', borderBottom: '1px solid var(--border)' }}>
           <label>Filter by type: </label>
