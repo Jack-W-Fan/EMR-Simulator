@@ -16,6 +16,7 @@ export function Schedule({ onSelect }: { onSelect: (mr: string) => void }) {
   const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [loadError, setLoadError] = useState('');
   const [menuFor, setMenuFor] = useState<string | null>(null);
 
   const [showAdd, setShowAdd] = useState(false);
@@ -26,6 +27,7 @@ export function Schedule({ onSelect }: { onSelect: (mr: string) => void }) {
   const load = useCallback(async () => {
     setLoading(true);
     setError('');
+    setLoadError('');
     try {
       const [p, a] = await Promise.all([
         api<Patient[]>('/api/patients'),
@@ -34,7 +36,9 @@ export function Schedule({ onSelect }: { onSelect: (mr: string) => void }) {
       setPatients(p);
       setAccess(a || {});
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to load patients');
+      // Load failures are shown only while no patient data is on screen, so a
+      // failed access-status-all fetch can't leave a stray message behind.
+      setLoadError(e instanceof Error ? e.message : 'Failed to load patients');
     } finally {
       setLoading(false);
     }
@@ -107,41 +111,49 @@ export function Schedule({ onSelect }: { onSelect: (mr: string) => void }) {
         </div>
       </div>
 
-      {error && (
+      {loadError && patients.length === 0 && (
+        <div className="status-message" style={{ color: 'var(--red)' }} role="status">
+          {loadError}
+        </div>
+      )}
+      {error && patients.length > 0 && (
         <div className="status-message" style={{ color: 'var(--red)' }} role="status">
           {error}
         </div>
       )}
 
-      <div className="stats">
+      <div className="stats-row">
         <div className="stat-card">
-          <div className="stat-value">{stats.total}</div>
-          <div className="stat-label">Total</div>
+          <div className="num" style={{ color: 'var(--blue-mid)' }}>{stats.total}</div>
+          <div className="lbl">Total</div>
         </div>
-        <div className="stat-card ready">
-          <div className="stat-value">{stats.ready}</div>
-          <div className="stat-label">Ready</div>
+        <div className="stat-card">
+          <div className="num" style={{ color: 'var(--green)' }}>{stats.ready}</div>
+          <div className="lbl">Ready</div>
         </div>
-        <div className="stat-card waiting">
-          <div className="stat-value">{stats.waiting}</div>
-          <div className="stat-label">Waiting</div>
+        <div className="stat-card">
+          <div className="num" style={{ color: 'var(--orange)' }}>{stats.waiting}</div>
+          <div className="lbl">Waiting</div>
         </div>
-        <div className="stat-card complete">
-          <div className="stat-value">{stats.complete}</div>
-          <div className="stat-label">Complete</div>
+        <div className="stat-card">
+          <div className="num" style={{ color: 'var(--blue-mid)' }}>{stats.complete}</div>
+          <div className="lbl">Complete</div>
         </div>
-        <div className="stat-card cancelled">
-          <div className="stat-value">{stats.cancelled}</div>
-          <div className="stat-label">Cancelled</div>
+        <div className="stat-card">
+          <div className="num" style={{ color: 'var(--red)' }}>{stats.cancelled}</div>
+          <div className="lbl">Cancelled</div>
         </div>
       </div>
 
-      <div className="search">
+      <div className="toolbar">
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search by name, MR, or chief complaint..."
+          placeholder="Search by name, MR#, or chief complaint…"
         />
+        <button className="btn btn-blue" type="button">
+          <i className="ti ti-search" /> Search
+        </button>
       </div>
 
       <div className="table-wrap">
