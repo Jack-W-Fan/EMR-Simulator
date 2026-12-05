@@ -11,6 +11,7 @@ export function Login() {
   const [regEmail, setRegEmail] = useState('');
   const [regPassword, setRegPassword] = useState('');
   const [regConfirm, setRegConfirm] = useState('');
+  const [teamTab, setTeamTab] = useState<'old' | 'new'>('old');
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -101,6 +102,39 @@ export function Login() {
               <h2>Our Mission</h2>
               <p>To deliver medical solutions through the collaboration of technology and healthcare.</p>
             </article>
+
+            <div className="team-tabs">
+              <div className="team-tab-buttons">
+                <button
+                  className={`team-tab${teamTab === 'old' ? ' active' : ''}`}
+                  type="button"
+                  onClick={() => setTeamTab('old')}
+                >
+                  Old Team
+                </button>
+                <button
+                  className={`team-tab${teamTab === 'new' ? ' active' : ''}`}
+                  type="button"
+                  onClick={() => setTeamTab('new')}
+                >
+                  New Team
+                </button>
+              </div>
+              <div className="team-tab-content">
+                {teamTab === 'old' && (
+                  <article>
+                    <h2>Old Team</h2>
+                    <p>A group of students passionate about building technology that improves lives and supports healthcare.</p>
+                  </article>
+                )}
+                {teamTab === 'new' && (
+                  <article>
+                    <h2>New Team</h2>
+                    <p>The next generation of CNU Tech students continuing to innovate in healthcare technology.</p>
+                  </article>
+                )}
+              </div>
+            </div>
           </div>
         </section>
 
@@ -140,6 +174,13 @@ export function Login() {
                   autoComplete="current-password"
                   required
                 />
+                <div className="form-row">
+                  <label className="checkbox-label">
+                    <input type="checkbox" name="remember" />
+                    <span>Remember me</span>
+                  </label>
+                  <a href="#" className="text-link">Forgot password</a>
+                </div>
                 <button type="submit" disabled={busy}>
                   Log In
                 </button>
@@ -174,6 +215,10 @@ export function Login() {
                   autoComplete="new-password"
                   required
                 />
+                <label className="checkbox-label terms">
+                  <input type="checkbox" name="terms" required />
+                  <span>Terms and conditions</span>
+                </label>
                 <button type="submit" disabled={busy}>
                   Create Account
                 </button>
