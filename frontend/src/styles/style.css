@@ -5,6 +5,11 @@
   --border: #dbe4ec;
   --soft-blue: #edf6fc;
   --shadow: 0 14px 34px rgba(25, 61, 89, 0.11);
+  /* One content-grid standard app-wide (also defined in emr.css, which is a
+     separate route bundle): 20px left/right and 20px top/bottom page gutters.
+     Internal section spacing stays on the same 4px/8px rhythm. */
+  --gutter-x: 20px;
+  --gutter-y: 20px;
 }
 
 * {
@@ -25,11 +30,23 @@ body {
   object-fit: contain;
 }
 
+/* Landing page wrapper: flex column so the footer sits at the bottom of the
+   viewport on short pages and directly after the content on tall (scrolling)
+   pages. No fixed heights, no magic margins. */
+.landing {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
 main {
-  /* One content-grid standard app-wide: 20px horizontal gutters at every
-     breakpoint (matches .content's 16px 20px). */
-  width: min(1180px, calc(100% - 40px));
+  /* One content-grid standard app-wide: --gutter-x horizontal gutters at
+     every breakpoint, --gutter-y top/bottom (matches .content in emr.css). */
+  width: min(1180px, calc(100% - 2 * var(--gutter-x)));
   margin: 0 auto;
+  padding: var(--gutter-y) 0;
+  flex: 1;
 }
 
 .hero {
@@ -329,7 +346,7 @@ button:disabled:active {
 
 footer {
   flex-shrink: 0;
-  padding: 8px 20px;
+  padding: 8px var(--gutter-x);
   border-top: 1px solid var(--border);
   color: var(--muted);
   font-size: 0.86rem;
@@ -355,6 +372,43 @@ footer {
     justify-content: start;
     min-height: 0;
     overflow: hidden;
+  }
+}
+
+@media (min-width: 881px) and (min-height: 761px) and (max-height: 880px) {
+  /* Mid-height desktop: the 20px top/bottom gutters push the footer below
+     the fold — tighten internal spacing (4px rhythm) so the flex column
+     keeps the footer pinned to the bottom edge without scrolling. */
+  .hero {
+    padding: 8px 0 4px;
+  }
+
+  .intro-section {
+    padding: 4px 0 8px;
+    gap: 12px;
+  }
+
+  .intro-text article {
+    padding: 10px 12px;
+  }
+
+  .team-photo {
+    max-height: 252px;
+  }
+
+  .auth-card {
+    gap: 2px;
+    padding: 8px 12px;
+  }
+
+  .program-card {
+    min-height: 72px;
+    padding: 8px 10px;
+  }
+
+  footer {
+    padding-top: 4px;
+    padding-bottom: 4px;
   }
 }
 
@@ -523,7 +577,9 @@ footer {
 .wellness-page {
   max-width: 1180px;
   margin: 0 auto;
-  padding: 28px 20px 70px;
+  /* --gutter-y + 8px top (28px, 4px rhythm), --gutter-x sides, 72px (8px
+     rhythm) bottom breathing room. */
+  padding: calc(var(--gutter-y) + 8px) var(--gutter-x) 72px;
 }
 
 .wellness-header {

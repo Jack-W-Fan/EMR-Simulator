@@ -30,6 +30,11 @@
   --violet:       #7c3aed;
   --violet-dark:  #6d28d9;
   --shadow:      0 2px 8px rgba(0,0,0,0.10);
+  /* One content-grid standard app-wide (also defined in style.css, the
+     landing bundle): 20px left/right and 20px top/bottom page gutters.
+     Internal spacing stays on the same 4px/8px rhythm. */
+  --gutter-x: 20px;
+  --gutter-y: 20px;
 }
 
 .emr-page {
@@ -47,9 +52,11 @@
 .screen { display: none; flex-direction: column; height: 100vh; }
 .screen.active { display: flex; }
 
+/* Flex column page: .content (flex: 1) scrolls while bars stay fixed and the
+   .bottom-bar footer stays pinned to the bottom edge. */
 .top-bar {
   background: var(--blue-dark);
-  padding: 10px 20px;
+  padding: 10px var(--gutter-x);
   display: flex;
   align-items: center;
   gap: 14px;
@@ -71,7 +78,7 @@
   background: var(--blue-mid);
   display: flex;
   align-items: center;
-  padding: 0 20px;
+  padding: 0 var(--gutter-x);
   border-bottom: 1px solid var(--blue-dark);
   flex-shrink: 0;
   overflow-x: auto;
@@ -91,11 +98,11 @@
 .nav-item:hover { color: white; }
 .nav-item.active { color: white; border-bottom-color: var(--green); font-weight: 600; }
 
-.content { flex: 1; padding: 16px 20px; overflow-y: auto; }
+.content { flex: 1; padding: var(--gutter-y) var(--gutter-x); overflow-y: auto; }
 
 .bottom-bar {
   background: var(--blue-mid);
-  padding: 6px 20px;
+  padding: 6px var(--gutter-x);
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -118,8 +125,8 @@
 .page-header {
   display: flex; align-items: center;
   justify-content: space-between;
-  /* Match .content's horizontal padding so the header aligns with the grid below. */
-  padding: 0 20px;
+  /* Match .content's horizontal gutter so the header aligns with the grid below. */
+  padding: 0 var(--gutter-x);
   margin-bottom: 16px;
   /* Mobile (≤880px): the title/meta/button group exceed a 390px viewport —
      wrap onto more rows instead of stretching the page. No-op on desktop. */
@@ -292,7 +299,7 @@
 }
 
 .action-bar {
-  background: var(--green); padding: 8px 20px;
+  background: var(--green); padding: 8px var(--gutter-x);
   display: flex; gap: 8px; align-items: center; flex-shrink: 0;
   /* Mobile (≤880px): tabs are nowrap and can exceed a 390px viewport —
      let the bar scroll instead of stretching the whole page. */
@@ -312,7 +319,7 @@
 
 .section-tabs {
   background: var(--blue-dark); display: flex; align-items: center;
-  padding: 8px 20px; gap: 4px; overflow-x: auto; flex-shrink: 0;
+  padding: 8px var(--gutter-x); gap: 4px; overflow-x: auto; flex-shrink: 0;
 }
 .sec-tab {
   color: rgba(255,255,255,0.85); font-size: 11px;

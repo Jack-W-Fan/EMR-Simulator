@@ -126,7 +126,7 @@ export function Schedule({ onSelect }: { onSelect: (mr: string) => void }) {
       </div>
 
       {/* Main layout: .content wrapper like the original (flex child of
-          .emr-page carrying 16px 20px padding). */}
+          .emr-page carrying var(--gutter-y) var(--gutter-x) padding). */}
       <div className="content">
       {loadError && patients.length === 0 && (
         <div className="status-message" style={{ color: 'var(--red-text)' }} role="status">
